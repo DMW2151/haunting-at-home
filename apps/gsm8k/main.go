@@ -1,10 +1,9 @@
 // Command gsm8k runs GSM8K under QUORUM(n, m), with workers that ask
-// language models. It is the second app built on the skeleton. n
-// workers answer each problem. If most of them agree, their answer is the
-// decision. Otherwise m more workers answer to break the tie. QUORUM(1, 0)
-// is the farm, where one worker's answer is the decision. The command
-// reports the accuracy of the decided answers and of the first answer
-// alone.
+// language models. n workers answer each problem. If most of them agree,
+// their answer is the decision. Otherwise m more workers answer to break
+// the tie. QUORUM(1, 0) is the farm, where one worker's answer is the
+// decision. The command reports the accuracy of the decided answers and of
+// the first answer alone.
 //
 // By default, the space, the coordinator and the workers are in one
 // process. They ask one local Ollama, one request at a time. With -serve,

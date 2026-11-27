@@ -14,7 +14,7 @@ Every command is in the `Makefile`. Results go to `.perf/<label>/`.
 
 ## Baselines
 
-Apple M1, 8 cores, Go 1.27, median of 3 runs, 2026-11-23.
+Apple M1, 8 cores, Go 1.27, median of 3 runs.
 
 | Benchmark | What it measures | Time |
 |---|---|---:|

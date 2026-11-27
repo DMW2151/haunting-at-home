@@ -4,11 +4,11 @@ inclusion: always
 
 # Product
 
-A Linda tuple space served over MCP coordinates a swarm of agents. Agents do
-not address each other. They write a tuple (`out`),
-read one (`rd`), remove one (`in`), or take one under a lease (`take`, then
-`finish` or `release`). A lapsed lease returns its tuple, so a crashed agent
-loses no work. Any MCP client can join.
+A Linda tuple space served over MCP coordinates a swarm of agents. Agents
+do not address each other. They write a tuple (`out`), read one (`rd`),
+remove one (`in`), or take one under a lease (`take`, then `finish` or
+`release`). A lapsed lease returns its tuple, so a crashed agent loses no
+work. Any MCP client can join.
 
 The project is an entry for Kiroween 2026 in the Skeleton Crew category. It
 is one skeleton and several distinct apps, each in its own folder.
@@ -17,7 +17,10 @@ is one skeleton and several distinct apps, each in its own folder.
   of a public space. `srv` serves the space over MCP with metrics, the live
   view and QUORUM(n, m). `client` is the Go client, and `cmd/swarm` serves
   an open space.
-- `apps/hello` is the smallest app. Start here to write one.
+- `apps/hello` serves a space with no task. A guest may rd its protocol
+  but may not out, in or take it. A guest may not `in` its directory of
+  tags. Everything else is allowed. Its protocol says only how to find and
+  wait for tuples. Start here to write an app.
 - `apps/queens` counts N-Queens solutions on the farm, in one process or
   across machines.
 - `apps/gsm8k` has language-model workers answer GSM8K under QUORUM(n, m).

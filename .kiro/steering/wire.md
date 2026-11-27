@@ -17,11 +17,14 @@ serves an open space at /mcp.
   `mcp.AddTool` of MCP Go SDK v1.8.0 decodes arguments into a map and
   encodes them again, which rounds integers beyond 2^53. So `srv` registers
   tools with `Server.AddTool` and decodes the raw arguments itself.
-- `MaxWait` (2 s) caps one blocking call. The SDK sends
+- `MaxWait` (2 s) caps one in or take. The SDK sends
   `notifications/cancelled` asynchronously, so a take whose client gave up
   can still claim a tuple for up to `MaxWait`. That tuple returns when its
   lease lapses. Keep the cap short. A client that waits longer calls again,
   as `client` does.
+- `MaxReadWait` (30 s) caps one rd, which claims nothing. An agent that
+  waits with rd makes fewer identical calls, which agents' loop checks
+  flag.
 - `wait_ms` 0 checks once. `client.Rdp` and `client.Inp` send it.
 - Leases default to `DefaultLease` (1 min) and are capped at `MaxLease`
   (1 h). That cap is the only difference `TestClientIsFaithful` permits.

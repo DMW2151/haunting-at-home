@@ -34,7 +34,7 @@ var (
 //		Name: "guest",
 //		Clauses: []tuplespace.Clause{
 //			tuplespace.Allow(tuplespace.OpOut, "worker", tuplespace.Any, tuplespace.Me),
-//			tuplespace.Allow(tuplespace.OpTake, "assign", tuplespace.Any, num, tuplespace.Me),
+//			tuplespace.Allow(tuplespace.OpTake, "assign", tuplespace.Any, tuplespace.Formal{Type: "number"}, tuplespace.Me),
 //			tuplespace.Allow(tuplespace.OpRd),
 //		},
 //	}

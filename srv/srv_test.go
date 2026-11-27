@@ -58,16 +58,27 @@ func call(t *testing.T, cs *mcp.ClientSession, tool, args string, out any) {
 	}
 }
 
+// A waitCase is a call of tool with wait_ms, which must wait want.
+type waitCase struct {
+	tool, waitMS string
+	want         time.Duration
+}
+
 // TestWaitCapped requires a call that asks to wait longer than MaxWait, even
-// longer than a time.Duration holds, to wait MaxWait.
+// longer than a time.Duration holds, to wait MaxWait. A rd may wait longer.
 func TestWaitCapped(t *testing.T) {
 	cs := session(t)
-	start := time.Now()
-	var out MatchOutput
-	call(t, cs, "in", `{"template": ["nothing"], "wait_ms": 9300000000000}`, &out)
-	if d := time.Since(start); out.Found || d < MaxWait || d > MaxWait+time.Second {
-		t.Errorf("in waiting 300 years for nothing = found %v after %v, "+
-			"want not found after MaxWait (%v)", out.Found, d, MaxWait)
+	for _, tc := range []waitCase{
+		{"in", "9300000000000", MaxWait},
+		{"rd", strconv.FormatInt((MaxWait + time.Second).Milliseconds(), 10), MaxWait + time.Second},
+	} {
+		start := time.Now()
+		var out MatchOutput
+		call(t, cs, tc.tool, `{"template": ["nothing"], "wait_ms": `+tc.waitMS+`}`, &out)
+		if d := time.Since(start); out.Found || d < tc.want || d > tc.want+time.Second {
+			t.Errorf("%s waiting %s ms for nothing = found %v after %v, want not found after %v",
+				tc.tool, tc.waitMS, out.Found, d, tc.want)
+		}
 	}
 }
 
@@ -115,7 +126,7 @@ type limitedArg struct {
 func TestLimitsDescribed(t *testing.T) {
 	cs := session(t)
 	for _, tc := range []limitedArg{
-		{"rd", "wait_ms", MaxWait},
+		{"rd", "wait_ms", MaxReadWait},
 		{"in", "wait_ms", MaxWait},
 		{"take", "wait_ms", MaxWait},
 		{"take", "lease_ms", MaxLease},

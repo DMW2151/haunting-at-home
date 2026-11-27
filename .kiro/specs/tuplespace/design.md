@@ -7,9 +7,9 @@ and the policy of a served space. The Space is the only validator. A Tuple
 or Template means the same in Go and as JSON, so an agent in any language
 joins over the wire with the same semantics. The policy is a Guard around
 the Space. It checks each call of a Caller against the Caller's Role before
-it passes the call on. `srv` puts the
-Guard between the wire and the Space. Code in the process of the Space, such
-as a coordinator, calls the Space directly.
+it passes the call on. `srv` puts the Guard between the wire and the Space.
+Code in the process of the Space, such as a coordinator, calls the Space
+directly.
 
 ## Architecture
 
@@ -26,9 +26,8 @@ them use `try`, which makes one attempt under the mutex.
 ## Components and Interfaces
 
 `Interface` lists the operations. `*Space`, `*Guard` and `*client.Space`
-implement it.
-`Renew`, `Finish` and `Release` take a context that they do not use, so
-that a Space implements it.
+implement it. `Renew`, `Finish` and `Release` take a context that they do
+not use, so that a Space implements it.
 
 - `Op` names the operations (`OpOut`, `OpRd`, ..., `OpExpire`). A Change
   reports an Op, and a Clause names one. In a Clause, `OpAny` is every
@@ -69,14 +68,16 @@ that a Space implements it.
 
 - Stored Tuples are partitioned by shape, which is their tag and number of
   fields. A map goes from each shape to a B-tree of the Tuples of that
-  shape, ordered by arrival number. No empty tree is kept. A Template can match only Tuples of its
-  own shape, so a match scans one tree, oldest first. A Tuple that returns
-  from a Lease keeps its entry, and so its arrival number and position.
+  shape, ordered by arrival number. No empty tree is kept. A Template can
+  match only Tuples of its own shape, so a match scans one tree, oldest
+  first. A Tuple that returns from a Lease keeps its entry, and so its
+  arrival number and position.
 - Live Leases are in a map from ID to the entry of the Tuple and its
   expiry, and in a B-tree ordered by expiry. So the expiry of Leases costs
   O(log n) for each expired Lease, and nothing when none has expired. The
   `Check` of `TestStateMachine` asserts that the map and the tree hold the
   same Leases, and that each stored Tuple is in the tree of its shape.
+
 ## Correctness Properties
 
 Each property names the tests that prove it. A rapid test is marked
@@ -110,8 +111,9 @@ the same Template. Test: `TestTemplateWire`
 ### Property 3: A tuple means the same on the wire
 
 For every Tuple, the encoding is the array of its tag and fields. Out
-accepts both the Tuple and its decoded encoding if and only if no field is
-a Formal or has the shape of one. It then stores the same Tuple for both. Test: `TestTupleWire` (property).
+accepts both the Tuple and its decoded encoding if and only if no field is a
+Formal or has the shape of one. It then stores the same Tuple for both.
+Test: `TestTupleWire` (property).
 
 **Validates: Requirements 1.2, 1.4, 3.1, 3.3**
 
@@ -121,8 +123,8 @@ For every sequence of Out, Rd, In, Rdp, Inp, Take, Renew, Finish, Release,
 Sweep and clock advances, each result equals the result of the model. A
 match is the oldest in arrival order. A Lease has a new ID and expires
 exactly ttl from the call. ErrUnknownLease comes back exactly for the IDs
-that the model has ended or expired. Test: `TestStateMachine` (property, under
-`rapid.SyncTest`).
+that the model has ended or expired. Test: `TestStateMachine` (property,
+under `rapid.SyncTest`).
 
 **Validates: Requirements 1.1, 4.1, 4.2, 4.4, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 6.3, 6.4, 7.1**
 
@@ -284,15 +286,16 @@ These are the deviations and their reasons.
   at-least-once processing (Requirement 5.7), so work should be idempotent
   or keyed by its input tuple.
 - Every tuple has a required string tag in first position. Like the tuple
-  type of the Event Heap, the tag names a family of tuples. With the number of fields, it
-  partitions the store, as the kernel of C-Linda partitions its space by
-  tuple signature, so a template scans only the tuples of its own shape.
+  type of the Event Heap, the tag names a family of tuples. With the number
+  of fields, it partitions the store, as the kernel of C-Linda partitions
+  its space by tuple signature, so a template scans only the tuples of its
+  own shape.
 - Fields are JSON values. The wire must be neutral to language, so that any
-  MCP client can join. The types of JSON are the types of the formals, and JSON
-  equality is matching.
+  MCP client can join. The types of JSON are the types of the formals, and
+  JSON equality is matching.
 - There is no eval. Linda's eval creates live tuples that compute. Here the
   processes are agents outside the space, so eval has no counterpart.
 - The space has a policy. Law-Governed Linda (Minsky and Leichter) puts a
-  controller between each process and the space. The access rights of KLAIM and the
-  programmable tuple centres of TuCSoN are later relatives. Here the policy is
-  Go, and it applies only at the wire.
+  controller between each process and the space. The access rights of KLAIM
+  and the programmable tuple centres of TuCSoN are later relatives. Here the
+  policy is Go, and it applies only at the wire.

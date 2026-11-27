@@ -30,22 +30,28 @@ inclusion: always
   Agents and other languages use any MCP client.
 - `cmd/swarm/` serves an open space at /mcp.
 - `apps/<app>/` holds one app each, with a spec in `.kiro/specs/<app>/`.
-  - `hello` is one `main`. It serves a space over MCP and runs the farm with
-    four workers that join through `client`.
+  - `hello` is one `main`. It serves a space with no task. The space starts
+    with `protocol.md`, which says only how to find and wait for tuples, and
+    an empty directory of tags. Its one Role, guest, may rd the protocol
+    but may not out, in or take it. A guest may not `in` the directory.
+    Everything else is allowed. `.kiro/agents/hello.json` is a Kiro CLI
+    agent in it.
   - `queens` counts N-Queens solutions on the farm. `deploy/` runs it on
     DigitalOcean Kubernetes.
   - `gsm8k` runs GSM8K under QUORUM(n, m) with Ollama workers and grades
     each answer by its final number. `deploy/` runs it on DigitalOcean GPU
     nodes.
-  - `archive` reads NewsWire (1878–1977), each year in chunks. QUORUM(2, 1) decides each story. One
-    binary runs as the space and coordinator (`-serve`), as a worker
-    (`-join`) or as the storage shim (`-store`). `policy.go` has two Roles.
-    A guest works only under its own name, and the coordinator may do
-    anything. `protocol.md` tells an agent how to join. `deploy/` is one
-    DOKS cluster with CPU and GPU nodes, Prometheus, Grafana and Traefik.
+  - `archive` reads NewsWire (1878–1977), each year in chunks.
+    QUORUM(2, 1) decides each story. One binary runs as the space and
+    coordinator (`-serve`), as a worker (`-join`) or as the storage shim
+    (`-store`). `policy.go` has two Roles. A guest works only under its own
+    name, and the coordinator may do anything. `protocol.md` tells an agent
+    how to join. `deploy/` is one DOKS cluster with CPU and GPU nodes,
+    Prometheus, Grafana and Traefik.
 - `.kiro/` is described in `.kiro/README.md`.
 
-Dependencies point inward. `cmd` and `client` import `srv`. `srv` imports
-`tuplespace`. `apps` import all three. `Quorum` takes a `tuplespace.Interface`.
-Both `*tuplespace.Space` and `*client.Space` implement it, so a coordinator
-or a worker runs either in the process of the space or over MCP.
+Dependencies point inward. `cmd` and `client` import `srv`. `srv`
+imports `tuplespace`. `apps` import all three. `Quorum` takes a
+`tuplespace.Interface`. Both `*tuplespace.Space` and `*client.Space`
+implement it, so a coordinator or a worker runs either in the process of
+the space or over MCP.

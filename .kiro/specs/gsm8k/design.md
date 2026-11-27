@@ -59,31 +59,43 @@ reference solution in the data has an Answer. Test: `TestAnswer`
 **Validates: Requirements 1.1, 1.2, 1.3**
 
 ### Property 2: The tally follows from the decisions
+
 For any problems, and for any Decisions of them with n and each answer in
 the Decision drawn from a small set that holds the reference Answer, `grade`
 counts Right, FirstRight and Agreed as the criteria say. For the farm, n = 1
 and m = 0, Right equals FirstRight and Agreed equals Problems. Test:
 `TestGrade` (property).
+
 **Validates: Requirements 2.1, 2.2, 2.3**
+
 ### Property 3: A Model that fails costs the run or one Worker
+
 A fake Ollama, served by `httptest`, answers `/api/chat` with a status of
 500. When the only local Worker asks it, the run stops with an error and no
 Tally. A Worker that joined over a served space and asks it returns an
 error. The Worker that joins after it, with a short Deadline in the Quorum,
 then decides every Problem and returns nil. Tests:
 `TestModelFailureStopsTheRun` and `TestModelFailureCostsOneWorker`.
+
 **Validates: Requirements 3.1, 3.2, 3.3**
+
 ### Property 4: An answer with no number is a vote that is never right
+
 A fake Ollama that answers each request with text that has no number gives
 every Worker the Answer "". Each Problem is decided with "", is counted in
 Agreed, and is not counted in Right. Test: `TestNoNumberIsAVote`.
+
 **Validates: Requirements 3.4**
+
 ### Property 5: Refused input starts no work
+
 `eval` with n = 0, or with m < 0, returns the error of QUORUM and the space
 holds no task. `problems(0)` is empty, `problems` of more than the test set
 returns all 1319, and `grade` of no Problems gives zeros. Tests:
 `TestEvalRefusesQuorum` and `TestProblemsCount`.
+
 **Validates: Requirements 4.2, 4.3**
+
 ## Deployment
 
 - In `deploy/`, a worker pod runs Ollama on its node's GPU beside the
@@ -97,6 +109,7 @@ returns all 1319, and `grade` of no Problems gives zeros. Tests:
 - The space is a ClusterIP Service, because MCP here has no authentication.
 
 ## Error Handling
+
 - A solution with no number gives the Answer "", which is never right. It
   still votes.
 - If Ollama fails, the Worker's work fails. `Quorum.Work` releases the
@@ -106,6 +119,7 @@ returns all 1319, and `grade` of no Problems gives zeros. Tests:
   after the Deadline of the Quorum.
 - Fewer than n + m local Workers, with no `-serve` or `-join`, is a usage
   error, because the Workers of a tiebreak must be distinct.
+
 ## Lineage
 
 - In Linda, Workers share a space and never address each other. The vote
@@ -116,11 +130,15 @@ returns all 1319, and `grade` of no Problems gives zeros. Tests:
   problems.
 - BOINC replicates work to distinct hosts and accepts a result by
   agreement.
+
 ## Testing Strategy
+
 A fake Ollama is an `httptest.Server` that serves `/api/chat` in the shape
 of `api.ChatResponse`. It needs no model, so the tests run on any machine.
 The test that loses a Worker sets a short Deadline in its Quorum, so that
 the assignment of the failed Worker is withdrawn at once.
+
 Requirement 4.1 is in `run`, which exits the process. It is checked by
 running the command with too few workers.
+
 **Not validated: Requirements 4.1**

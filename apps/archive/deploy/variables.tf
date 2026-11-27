@@ -46,7 +46,7 @@ variable "gpus" {
   default     = 0
   validation {
     condition     = var.gpus >= 0
-    error_message = "No fewer than 0 GPU nodes."
+    error_message = "gpus must be 0 or more."
   }
 }
 

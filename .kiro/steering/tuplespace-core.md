@@ -8,7 +8,7 @@ fileMatchPattern: "tuplespace/**/*.go"
 The package doc lists the guarantees: conservation, order, expiry, the wire
 form, and at-least-once leases. Keep each one true.
 
-#[[file:tuplespace/tuplespace.go:1-41]]
+#[[file:tuplespace/tuplespace.go:1-39]]
 
 - Each change of state happens under `s.mu`, after `s.expire()`.
 - The removal of a tuple and its claim (for example, a new lease) happen in

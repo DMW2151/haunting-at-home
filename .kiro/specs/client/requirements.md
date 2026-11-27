@@ -26,7 +26,7 @@ either one unchanged.
 3. WHEN the deadline of the context of a blocking call is one second away or less, THE MCP_Client SHALL check for a match once and return context.DeadlineExceeded if it finds none.
 4. WHEN the MCP_Server reports a Space or Guard error, THE MCP_Client SHALL return an error that matches the same sentinel under errors.Is.
 5. WHEN a lease duration is not a whole number of milliseconds, THE MCP_Client SHALL round it up to the next millisecond.
-6. IF a reply reports a match but carries no Tuple or no Lease ID, THEN THE MCP_Client SHALL return an error.
+6. IF a reply reports a match but carries no Tuple, THEN THE MCP_Client SHALL return an error.
 7. WHILE many MCP_Clients in one process call one MCP_Server at once, THE MCP_Client SHALL reuse TCP connections. It SHALL open about two for each client, however many calls it makes.
 
 ### Requirement 2: Callers

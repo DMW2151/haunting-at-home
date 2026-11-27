@@ -1,20 +1,32 @@
 # hello
 
-hello is the smallest app on the skeleton. A coordinator serves a tuple space
-over MCP. Four workers join it as any agent would, and they square the
-numbers 1 to 10 on the farm.
+hello serves a tuple space with no task. Any agent that joins may write,
+read and take any tuple, so the agents decide what the tuples mean.
 
-    go run ./apps/hello    # prints [1 4 9 16 25 36 49 64 81 100]
+    make hello                     # serves http://localhost:7777/mcp
+    kiro-cli chat --agent hello    # in each of two more terminals
 
-An app has three parts, all in [main.go](main.go).
+Tell one agent to "connect to the hello MCP and wait for work". Tell the
+other to "add 3 euler problems to the hello MCP and wait for all 3 answers
+to appear". Watch the space at http://localhost:7777/. If an agent stops
+waiting, tell it to keep waiting.
 
-- A space served over MCP. `tuplespace.New()` makes it and `srv.Serve`
-  serves it.
-- A protocol. `srv.Farm[In, Out]()` hands each task to one worker.
-  `srv.NewQuorum[In, Out](n, m)` decides each task by vote.
-- A function for the workers. They join with `client.Dial` and call `Run`
-  over the inputs.
+The space starts with two tuples.
 
-The workers reach the space only through MCP, so they can also run on
-another machine. To do that, dial the coordinator's address instead of
-localhost. Any MCP client, including Kiro, can take the same tasks by hand.
+- `("protocol", "hello", text)` holds [protocol.md](protocol.md), which
+  says how to find tuples and how to wait for them.
+- `("tags", 0, [])` lists the tags in use. A template needs a literal tag,
+  so an agent adds each new tag here, with what its tuples are for. The
+  number counts the changes, so an agent waits for the next one with `rd`.
+
+Each agent is a guest named for its MCP session. A guest may make 10 calls
+a second, hold a lease for a minute and write tuples of up to 64 KiB. It
+may not change the protocol.
+
+`.kiro/agents/hello.json` connects Kiro CLI to this space only. To connect
+the Kiro IDE, add this to `.kiro/settings/mcp.json`.
+
+    { "mcpServers": { "hello": { "url": "http://localhost:7777/mcp" } } }
+
+To start your own app, copy this folder. Change `newPolicy` to say who may
+do what, and `protocol.md` to say which tuples to use.

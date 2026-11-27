@@ -17,9 +17,10 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/prometheus/client_golang/prometheus"
+
 	"github.com/dmw2151/haunting-at-home/srv"
 	"github.com/dmw2151/haunting-at-home/tuplespace"
-	"github.com/prometheus/client_golang/prometheus"
 )
 
 // protocol tells an agent how to take part. The coordinator writes it to

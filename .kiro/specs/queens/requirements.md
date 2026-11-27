@@ -35,13 +35,21 @@ space with workers on other machines.
 
 1. WHERE -serve is given, THE App SHALL serve its space over MCP and run the coordinator.
 2. WHERE -join is given, THE App SHALL run workers against a served space until they take their pills.
+
 ### Requirement 3: Refused input
+
 **User Story:** As a user, I want a request that cannot be answered refused at once, so that no worker starts on it.
+
 #### Acceptance Criteria
+
 1. IF n is outside 1 to 18, or Depth is outside 0 to n, THEN THE App SHALL return an error that names n and Depth, and SHALL write no task.
 2. IF both -serve and -join are given, or -serve is not given and fewer than one worker is asked for, THEN THE App SHALL print its usage and exit with status 2.
+
 ### Requirement 4: Failures of workers
+
 **User Story:** As an operator of workers on machines that fail, I want the count to be right or to stop with an error, so that I never read a wrong sum.
+
 #### Acceptance Criteria
+
 1. WHEN a worker takes a task and then dies, THE App SHALL still report the sum for the whole board. The task returns to the space when its Lease lapses, and another worker counts it.
 2. WHILE no worker is alive, THE coordinator SHALL wait and SHALL write no sum. It SHALL stop only when its context is done.

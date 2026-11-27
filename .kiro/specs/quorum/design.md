@@ -3,10 +3,11 @@
 ## Overview
 
 `srv/quorum.go` is QUORUM(n, m), the protocol the server offers. The
-protocol is a set of tuples, and the file is its Go binding. `srv.NewQuorum[In, Out](n, m)` returns a `Quorum`. Its `Run`
-is the coordinator of a job, and its `Work` is one worker.
-`srv.Farm[In, Out]()` is `srv.NewQuorum(1, 0)`. Both return the same type,
-so an eval changes protocol in one line.
+protocol is a set of tuples, and the file is its Go binding.
+`srv.NewQuorum[In, Out](n, m)` returns a `Quorum`. Its `Run` is the
+coordinator of a job, and its `Work` is one worker. `srv.Farm[In, Out]()`
+is `srv.NewQuorum(1, 0)`. Both return the same type, so an eval changes
+protocol in one line.
 
 ## Architecture
 
@@ -36,9 +37,9 @@ assignment. A worker that answers, or that is withdrawn from, gets the
 oldest task it may answer. Withdrawal follows the silence of the worker,
 not the age of the assignment, because withdrawal by age took work from
 live, slow workers. A worker that is withdrawn from becomes a suspect. It
-gets work after the others until it answers again. Among the free workers for a task, the coordinator picks at
-random, so that one caller with many names cannot count on answering a task
-with all of them.
+gets work after the others until it answers again. Among the free workers
+for a task, the coordinator picks at random, so that one caller with many
+names cannot count on answering a task with all of them.
 
 The decision is a pure function of the answers of a task, in the order
 they were counted. The strict majority of the first n answers decides. If
@@ -50,10 +51,10 @@ splits no vote.
 
 To end a job, the coordinator writes ("done", job). Then it writes a pill
 for each worker it knows. Then it removes and pills each ("worker", job, ?)
-still in the space. A worker checks for done after it joins, so a worker that joins too
-late for the coordinator to see finds done. A watcher that holds the tuple
-of a worker when the coordinator stops puts it back, so that the last sweep
-of the coordinator finds it.
+still in the space. A worker checks for done after it joins, so a worker
+that joins too late for the coordinator to see finds done. A watcher that
+holds the tuple of a worker when the coordinator stops puts it back, so
+that the last sweep of the coordinator finds it.
 
 ## Components and Interfaces
 
@@ -95,9 +96,9 @@ Its answers come from distinct working workers, and each is that worker's
 answer to that task. There are n answers if the first n have a strict
 majority, and n + m if not. The task's output is the output of the rule.
 Every worker returns after the job, including a worker that joins after the
-job ends. `Decided` gets each decision once, as `Decide` returns it. Draws
-of n = 1 and m = 0 check the farm. Test: `TestDecisionsFollowRules` (property, under
-`rapid.SyncTest`).
+job ends. `Decided` gets each decision once, as `Decide` returns it.
+Draws of n = 1 and m = 0 check the farm. Test: `TestDecisionsFollowRules`
+(property, under `rapid.SyncTest`).
 
 **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 6.1**
 
@@ -107,10 +108,13 @@ A worker written with only Out, Rd, Take and Finish answers beside `Work`,
 over MCP through `client.Space`. Test: `TestForeignWorker`.
 
 **Validates: Requirements 1.1, 1.2**
+
 ### Property 3: A done context ends the coordinator and the worker
+
 With no worker, `Decide` waits. With no assignment, `Work` waits. When the
 context is cancelled, each returns an error that wraps `context.Canceled`.
 Test: `TestContextEndsCoordinatorAndWorker`.
+
 **Validates: Requirements 5.3**
 
 ## Error Handling
@@ -128,8 +132,10 @@ The property drives a coordinator and workers in one `rapid.SyncTest`
 bubble, so deadlines and leases cost no real time. It draws faults and
 misbehavior, and checks each decision against the rule as the test
 restates it. A worker written from the tuples alone, over MCP, checks the
-wire protocol. No test makes `Decided` return an error, so the second half
-of Requirement 3.6 is not checked.
+wire protocol. No test makes `Decided` return an error, so the second
+sentence of Requirement 3.6 is not checked.
+
+**Not validated: Requirements 3.6 (its second sentence)**
 
 ## Lineage
 

@@ -1,2 +1,10 @@
-
+# The images need only the Go sources and the data they embed.
+.git
 _talk
+.perf
+**/.terraform
+**/*.tfstate*
+**/.kubeconfig
+**/*.tfvars
+apps/archive/data
+apps/queens/deploy/.scale

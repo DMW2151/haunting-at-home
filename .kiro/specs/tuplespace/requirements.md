@@ -3,16 +3,15 @@
 ## Introduction
 
 The package `tuplespace` holds the Space, its wire form and the policy of a
-served space. The rest of the project builds on these guarantees. Each acceptance
-criterion is a guarantee of the code, traced in the design to the tests that
-prove it. The package doc states the same guarantees in prose. A change to
-one changes the other.
+served space. The rest of the project builds on these guarantees. Each
+acceptance criterion is a guarantee of the code, traced in the design to the
+tests that prove it. The package doc states the same guarantees in prose. A
+change to one changes the other.
 
 The policy follows Law-Governed Linda (Minsky and Leichter). In it, each
 operation of a process passes through a controller that enforces the policy
-of the space. The
-Space keeps the semantics of Linda. The policy applies at the boundary, through
-a Guard. Code in the process of the Space is trusted.
+of the space. The Space keeps the semantics of Linda. The policy applies at
+the boundary, through a Guard. Code in the process of the Space is trusted.
 
 ## Glossary
 

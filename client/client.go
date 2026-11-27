@@ -15,8 +15,8 @@
 //	task := tuplespace.Template{Tag: "task", Fields: []any{tuplespace.Any}}
 //	l, err := sp.Take(ctx, task, time.Minute)
 //
-// A Space implements [tuplespace.Interface]. One MCP call waits at most
-// [srv.MaxWait], so a blocking call repeats bounded waits. Each wait leaves
+// A Space implements [tuplespace.Interface]. It asks each MCP call to wait
+// at most [srv.MaxWait], even rd, so a blocking call repeats bounded waits. Each wait leaves
 // a second of the deadline for the reply, so a deadline under a second
 // gives one non-blocking check.
 //
@@ -71,7 +71,7 @@ func Dial(ctx context.Context, url string) (*Space, error) {
 // DialAs connects as Dial does. If token is not empty, DialAs presents it
 // to the space's policy.
 func DialAs(ctx context.Context, url, token string) (*Space, error) {
-	client := mcp.NewClient(&mcp.Implementation{Name: "swarm", Version: "v0.1.0"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "haunting-at-home", Version: "v0.1.0"}, nil)
 	hc := httpClient
 	if token != "" {
 		src := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})

@@ -21,7 +21,7 @@ import (
 const question = "Is this story about ghouls, ghosts, goblins, cryptids, hauntings, " +
 	"or otherwise supernatural anomalies?"
 
-// modelName begins the name of a worker without a token.
+// modelName begins a worker's name in a space that gives it none.
 const modelName = "h2o-lightning-4b"
 
 // A model is h2o-lightning-4b, a decision model that llama.cpp's
@@ -35,7 +35,11 @@ type model struct {
 // no story is judged before the model is loaded.
 func (m model) wait(ctx context.Context) bool {
 	for logged := false; ; logged = true {
-		if resp, err := httpClient.Get(m.url + "/health"); err == nil {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.url+"/health", nil)
+		if err != nil {
+			return false
+		}
+		if resp, err := httpClient.Do(req); err == nil {
 			_ = resp.Body.Close()
 			if resp.StatusCode == http.StatusOK {
 				return true

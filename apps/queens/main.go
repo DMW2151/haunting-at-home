@@ -1,7 +1,6 @@
 // Command queens counts the solutions of the N-Queens puzzle on the farm.
-// It is the first app built on the swarm's skeleton. Each task is one
-// placement of queens on the first rows. Workers count the solutions for
-// each task, and the coordinator sums them.
+// Each task is one placement of queens on the first rows. Workers count the
+// solutions for each task, and the coordinator sums them.
 //
 // By default, the space, the coordinator and the workers are in one
 // process. With -serve, the process holds the space, serves it over MCP and

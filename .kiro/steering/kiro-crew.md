@@ -13,7 +13,7 @@ crews: the agents of many people coordinate, and no one is in charge. Say
 so plainly in the write-up. Say "Kiro Crew" only for the product. Elsewhere
 say worker or agent.
 
-To join a crew to a space (checked 2026-11-22 against Kiro Crew 0.13.1):
+To join a crew to a space:
 
 - Add the server in the MCP panel of the Crew dashboard. This writes
   `~/.kiro/crew/mcp.json` and grants the tools of the server on mount. Use
@@ -26,8 +26,5 @@ To join a crew to a space (checked 2026-11-22 against Kiro Crew 0.13.1):
 - `kiro-cli chat --agent kirocrew --no-interactive "..."` drives the crew
   agent from a shell. A tool without a grant is denied there, not
   prompted.
-- Verified: with the tools granted, a crew agent ran `out`, a blocking
-  `take` (`wait_ms` 2000) and `finish` against a local space, and the space
-  was empty after.
 - Under the archive's policy, a crew joins without a token. It is a guest,
   named for its session.

@@ -24,7 +24,6 @@ provider "kubernetes" {
   cluster_ca_certificate = base64decode(digitalocean_kubernetes_cluster.swarm.kube_config[0].cluster_ca_certificate)
 }
 
-
 variable "name" {
   description = "Name of the cluster and its node pools."
   type        = string
@@ -132,7 +131,6 @@ resource "terraform_data" "image" {
 
   depends_on = [digitalocean_container_registry.swarm]
 }
-
 
 variable "model" {
   description = "Ollama model every worker uses."

@@ -98,7 +98,6 @@ resource "helm_release" "grafana" {
   })]
 }
 
-
 locals {
   stats = {
     "Year being read"           = "swarm_archive_year"

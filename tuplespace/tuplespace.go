@@ -227,9 +227,6 @@ var opNames = [...]string{"", "out", "rd", "in", "take", "renew", "finish", "rel
 // String returns the name of op's tool, such as "out".
 func (op Op) String() string { return opNames[op] }
 
-// MarshalText encodes op as its name.
-func (op Op) MarshalText() ([]byte, error) { return []byte(op.String()), nil }
-
 // A Change is an operation that changed a space. Tuple is the tuple it
 // wrote, removed or leased. Lease is the lease it made, renewed or ended.
 type Change struct {

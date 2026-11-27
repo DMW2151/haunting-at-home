@@ -21,9 +21,10 @@ of these.
 
 A call arrives as an MCP tool call over streamable HTTP. The MCP_Server
 decodes the arguments from the bytes that the client sent. It calls the
-Space, or the Guard under a Policy, with a wait capped at MaxWait. It
-returns the result both as structured content and as text. A blocking call that finds nothing within
-its wait returns found false, and the caller calls again to wait longer.
+Space, or the Guard under a Policy, with a wait capped at MaxReadWait for
+rd and at MaxWait otherwise. It returns the result both as structured
+content and as text. A blocking call that finds nothing within its wait
+returns found false, and the caller calls again to wait longer.
 
 ## Components and Interfaces
 
@@ -32,15 +33,15 @@ tools. The Policy is nil for an open Space.
 
 | Tool | Arguments | Result | Space operation |
 |---|---|---|---|
-| out | `OutInput` | `OutOutput` | Out |
+| out | `OutInput` | `Empty` | Out |
 | rd, in | `MatchInput` | `MatchOutput` | Rd, In |
 | take | `TakeInput` | `TakeOutput` | Take |
 | renew | `RenewInput` | `RenewOutput` | Renew |
-| finish, release | `LeaseInput` | `LeaseOutput` | Finish, Release |
-| whoami | none | `WhoOutput` | none; it reports the Caller |
+| finish, release | `LeaseInput` | `Empty` | Finish, Release |
+| whoami | `Empty` | `WhoOutput` | none; it reports the Caller |
 
 - `srv.Handler(space, policy)` serves /mcp, the Viewer at /, /changes and
-  /metrics. `srv.Serve` and `srv.Start` serve the handler on an address.
+  /metrics. `srv.Serve` and `srv.Start` serve the handler on a listener.
 - The Caller of a call comes from its `Authorization` header. Without one,
   the Caller is a Guest named for its session. `ErrForbidden` and
   `ErrRateLimited` travel as tool errors, as the sentinels of the Space do.
@@ -50,14 +51,15 @@ tools. The Policy is nil for an open Space.
   `prometheus.DefaultGatherer`. The default gatherer holds QUORUM's
   counters, the Go runtime's metrics and the collectors that an app adds
   with `prometheus.MustRegister`. QUORUM's counters are unexported in
-  `srv`, so the external tests read them through `export_test.go`.
-- `schemaFor` appends the limits to the descriptions of `wait_ms` and
-  `lease_ms`. It takes MaxWait, DefaultLease and MaxLease from the
-  constants, because struct tags cannot refer to them.
+  `srv`, so `srv_test.go` exports them to the external tests.
+- `schemaFor` appends the limits that `limits` builds to the descriptions
+  of `wait_ms` and `lease_ms`. `limits` takes MaxWait or MaxReadWait,
+  DefaultLease and MaxLease from the constants, because struct tags cannot
+  refer to them.
 - A Session of a client that died stays open until it has been idle for 30
   minutes, because an agent can think for minutes between calls. So the
   clients that matter for a demo are the active ones, which called in the
-  last minute. The Viewer reads /metrics each second for its status line.
+  last minute.
 - `cmd/swarm [-addr host:port]` serves until SIGINT or SIGTERM, and sweeps
   each second.
 - On shutdown, `Serve` lets replies that are being written finish. Then it
@@ -71,8 +73,8 @@ tools. The Policy is nil for an open Space.
   `MatchOutput{found, tuple}`, `TakeInput{template, wait_ms, lease_ms}`,
   `TakeOutput{found, lease_id, tuple, expires}`,
   `RenewInput{lease_id, lease_ms}`, `RenewOutput{expires}`,
-  `LeaseInput{lease_id}`, `WhoOutput{name, role}`, and the empty
-  `OutOutput` and `LeaseOutput`.
+  `LeaseInput{lease_id}`, `WhoOutput{name, role}`, and `Empty`. `Empty`
+  is the result of out, finish and release, and the arguments of whoami.
 - These are the Metrics:
 
       swarm_sessions                                   gauge
@@ -104,12 +106,16 @@ describes it.
 
 ### Property 2: Limits and argument checks
 
-A call that asks to wait longer than MaxWait waits at most MaxWait. take
+An in or take that asks to wait longer than MaxWait waits at most MaxWait.
+A rd may wait past MaxWait, up to MaxReadWait. A rd claims nothing, so a
+longer wait costs nothing, and an agent that waits by calling rd again makes
+fewer identical calls, which agents' loop checks flag. The test checks
+that a rd may wait past MaxWait. No test waits the full MaxReadWait. take
 and renew without lease_ms lease for DefaultLease. Arguments with an
 unknown field, or of the wrong type, are tool errors. Only hand-written
 calls send these shapes, so the tests send raw JSON over in-memory
-transports. The descriptions of `wait_ms` and `lease_ms` that a client reads
-state the limit that bounds them. Tests: `TestWaitCapped`,
+transports. The descriptions of `wait_ms` and `lease_ms` that a client
+reads state the limit that bounds them. Tests: `TestWaitCapped`,
 `TestDefaultLease`, `TestBadArguments` and `TestLimitsDescribed`.
 
 **Validates: Requirements 1.2, 1.4, 1.7, 1.8**
@@ -135,10 +141,9 @@ viewer with a Token whose Role may rd it sees it whole. Tests:
 
 Over MCP, the connected Sessions are counted. Each Call is counted by tool,
 Role and outcome, including a forbidden Call under a Policy. Each Change is
-counted by operation, and the stored and leased Tuples show in their gauge,
-by tag. /metrics
-serves these as Prometheus text, together with the counts of the default
-registry. Test: `TestMetricsOverMCP` (in `client`).
+counted by operation, and the stored and leased Tuples show in their
+gauge, by tag. /metrics serves these as Prometheus text, together with the
+counts of the default registry. Test: `TestMetricsOverMCP` (in `client`).
 
 **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.6, 5.1**
 
@@ -147,8 +152,7 @@ registry. Test: `TestMetricsOverMCP` (in `client`).
 In each run of the decision property, the counts change by what the run
 did. They grow by the tasks set, the votes counted and the tasks sent to
 tiebreakers. They count each task's decision by how the restated rule made
-it. Test:
-`TestDecisionsFollowRules` (property, under `rapid.SyncTest`).
+it. Test: `TestDecisionsFollowRules` (property, under `rapid.SyncTest`).
 
 **Validates: Requirements 4.5**
 
@@ -168,13 +172,10 @@ can see the sweep, which wakes the caller before its wait ends. Tests:
 - A Space or Guard error becomes a tool error whose text is the text of the
   error. `client` restores the sentinel from that prefix. Only a result
   that does not encode is a protocol error.
+
 ## Testing Strategy
 
-- The properties above cover each requirement except one. No automated
-  test covers the status line of the Viewer, which is script in
-  `index.html`. Check it by eye against a served Space.
-
-  **Not validated: Requirements 5.2**
+- The properties above cover each requirement.
 - Tests that need a client over MCP are in `client`, so that `srv` does not
   import `client`, except for QUORUM's foreign worker test.
 - `BenchmarkThroughput` in `client` measures operations a second over MCP.

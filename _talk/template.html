@@ -49,7 +49,6 @@
     body > blockquote p { margin: 0 0 0.75rem 0; }
     body > blockquote li { margin-bottom: 0.75em; }
     body > blockquote strong { color: var(--kiro); } /* The font has no bold, so color marks it. */
-    .big { display: block; font-size: 64px; line-height: 1; color: var(--kiro); margin-bottom: 0.5rem; }
 
     h1 {
       width: 800px;
@@ -115,6 +114,8 @@
     .summary li::marker { color: var(--kiro); }
     /* The closing slide: the takeaways and how to join, side by side. */
     .close { display: flex; gap: 2rem; width: 1240px; margin-top: 3rem; }
+    /* A recording too wide for a column, under the claim. */
+    .wide { clear: both; width: 1240px; padding-top: 1rem; }
     .close > .summary { flex: 1; width: auto; margin: 0; }
 
     /* A sidebar: a note in the right column, under the claim. */
@@ -132,23 +133,10 @@
     }
     .info ul { margin: 0; padding: 0; list-style: none; }
 
-    .fn { font-size: 14px; color: #606060; margin-top: 24px; }
-
     /* Tables and charts centred in the column left of the claim. */
     .center { width: var(--left); }
     .center table, .center svg { margin-left: auto; margin-right: auto; }
     .center svg { display: block; }
-
-    .placeholder {
-      width: var(--left);
-      height: 360px;
-      border: 1px dashed var(--kiro);
-      color: var(--kiro);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-style: italic;
-    }
 
   </style>
   <script>
@@ -173,6 +161,17 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(1); }
       if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+    });
+    // An <img data-gif> shows its still src until most of it is on screen.
+    // Then it plays the GIF from the start, which the query makes a new
+    // image each time.
+    window.addEventListener("load", () => {
+      const still = new Map();
+      const view = new IntersectionObserver((entries) => entries.forEach(({ target: img, isIntersecting }) => {
+        if (!still.has(img)) still.set(img, img.src);
+        img.src = isIntersecting ? img.dataset.gif + "?" + Date.now() : still.get(img);
+      }), { threshold: 0.6 });
+      document.querySelectorAll("img[data-gif]").forEach((img) => view.observe(img));
     });
   </script>
 $for(header-includes)$

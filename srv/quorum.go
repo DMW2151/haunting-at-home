@@ -15,9 +15,10 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/dmw2151/haunting-at-home/tuplespace"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+
+	"github.com/dmw2151/haunting-at-home/tuplespace"
 )
 
 // pill is the id of the assignment that ends a job for its worker.

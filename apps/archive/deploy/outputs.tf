@@ -30,7 +30,6 @@ output "ops_token" {
   sensitive   = true
 }
 
-
 output "kubeconfig" {
   description = "Write the cluster's kubeconfig to .kubeconfig."
   value       = "terraform output -raw kube_config > .kubeconfig"

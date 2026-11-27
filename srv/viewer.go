@@ -81,7 +81,7 @@ func (v *viewer) changes(w http.ResponseWriter, r *http.Request) {
 	after, _ := strconv.Atoi(q.Get("after"))
 	i := slices.IndexFunc(cs, func(c change) bool { return c.Seq > after })
 	if tail, err := strconv.Atoi(q.Get("tail")); err == nil {
-		i = max(len(cs)-tail, 0)
+		i = len(cs) - min(max(tail, 0), len(cs))
 	} else if i < 0 {
 		i = len(cs)
 	}

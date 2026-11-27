@@ -26,11 +26,14 @@ import (
 )
 
 const (
-	// MaxWait caps how long one tool call blocks. To wait longer, call
+	// MaxWait caps how long one in or take blocks. To wait longer, call
 	// again. It is short because a take can claim a tuple for up to MaxWait
 	// after its client has gone, and the tuple stays claimed until that
 	// lease lapses.
 	MaxWait = 2 * time.Second
+	// MaxReadWait caps how long one rd blocks. A rd claims nothing, so it
+	// may wait longer, and an agent that waits with rd repeats itself less.
+	MaxReadWait = 30 * time.Second
 	// DefaultLease is the lease when a caller gives none.
 	DefaultLease = time.Minute
 	// MaxLease caps leases, so a crashed holder cannot hide work for long.
@@ -69,8 +72,8 @@ Common mistakes:
 - A template with one element too many or too few matches nothing.
 - A literal matches only the same JSON value, so 12 does not match "12".
   Write numbers as numbers and strings as strings, as the protocol shows them.
-- "rd" and "take" wait only briefly. A result with found false is normal, so
-  call again.
+- "take" and "in" wait at most 2 seconds and "rd" at most 30. A result with
+  found false is normal, so call again.
 - "take" returns a lease_id. Pass that lease_id to "finish" or "renew". Write
   your results with "out" before you call "finish".
 - Call these tools directly. Do not write programs to call them.
@@ -183,12 +186,13 @@ func newServer(space *tuplespace.Space, policy *tuplespace.Policy, m *metrics) *
 	}
 	match := func(
 		op func(context.Context, tuplespace.Template) (tuplespace.Tuple, error),
+		limit time.Duration,
 	) func(context.Context, MatchInput) (MatchOutput, error) {
 		return func(ctx context.Context, in MatchInput) (MatchOutput, error) {
 			try := func(ctx context.Context) (tuplespace.Tuple, error) {
 				return op(ctx, in.Template)
 			}
-			t, found, err := waited(ctx, in.WaitMS, try)
+			t, found, err := waited(ctx, in.WaitMS, limit, try)
 			if !found {
 				return MatchOutput{}, err
 			}
@@ -203,12 +207,12 @@ func newServer(space *tuplespace.Space, policy *tuplespace.Policy, m *metrics) *
 	addTool(s, g, "rd",
 		"Read a tuple matching a template without removing it, "+
 			"waiting up to wait_ms for one to appear.",
-		match(ops.Rd))
+		match(ops.Rd, waitLimit("rd")))
 	addTool(s, g, "in",
 		"Remove and return a tuple matching a template, "+
 			"waiting up to wait_ms for one to appear. "+
 			"The tuple is gone for good; prefer take for work that could fail.",
-		match(ops.In))
+		match(ops.In, waitLimit("in")))
 	addTool(s, g, "take",
 		"Remove a tuple matching a template under a lease, "+
 			"waiting up to wait_ms for one to appear. "+
@@ -217,7 +221,7 @@ func newServer(space *tuplespace.Space, policy *tuplespace.Policy, m *metrics) *
 			try := func(ctx context.Context) (tuplespace.Lease, error) {
 				return ops.Take(ctx, in.Template, lease(in.LeaseMS))
 			}
-			l, found, err := waited(ctx, in.WaitMS, try)
+			l, found, err := waited(ctx, in.WaitMS, waitLimit("take"), try)
 			if !found {
 				return TakeOutput{}, err
 			}
@@ -266,8 +270,8 @@ func addTool[In, Out any](
 	t := &mcp.Tool{
 		Name:         name,
 		Description:  description,
-		InputSchema:  schemaFor[In](),
-		OutputSchema: schemaFor[Out](),
+		InputSchema:  schemaFor[In](name),
+		OutputSchema: schemaFor[Out](name),
 	}
 	handle := func(ctx context.Context, req *mcp.CallToolRequest) (context.Context, any, error) {
 		args := req.Params.Arguments
@@ -342,10 +346,10 @@ func (g gate) record(
 	g.meter.call(req.Session.ID(), tool, role, outcome, d)
 }
 
-// schemaFor infers T's schema. It gives tuples and templates their wire
-// shape, which is an array whose first element is a string. Like
-// [mcp.AddTool], it panics if it cannot infer the schema.
-func schemaFor[T any]() *jsonschema.Schema {
+// schemaFor infers T's schema for the named tool. It gives tuples and
+// templates their wire shape, which is an array whose first element is a
+// string. Like [mcp.AddTool], it panics if it cannot infer the schema.
+func schemaFor[T any](tool string) *jsonschema.Schema {
 	wire := &jsonschema.Schema{
 		Type:        "array",
 		PrefixItems: []*jsonschema.Schema{{Type: "string"}},
@@ -359,23 +363,33 @@ func schemaFor[T any]() *jsonschema.Schema {
 		panic(err)
 	}
 	for name, p := range s.Properties {
-		p.Description += limits[name]
+		p.Description += limits(tool)[name]
 	}
 	return s
 }
 
-// limits end the descriptions of the arguments that the server's limits
-// bound. Struct tags cannot refer to the limits, so they are added here.
-var limits = map[string]string{
-	"wait_ms": fmt.Sprintf(
-		"; capped at %d, so wait longer by calling again",
-		MaxWait.Milliseconds(),
-	),
-	"lease_ms": fmt.Sprintf(
-		"; omitted means %d; capped at %d",
-		DefaultLease.Milliseconds(),
-		MaxLease.Milliseconds(),
-	),
+// waitLimit caps the waits of the named tool.
+func waitLimit(tool string) time.Duration {
+	if tool == "rd" {
+		return MaxReadWait
+	}
+	return MaxWait
+}
+
+// limits end the named tool's argument descriptions with the server's
+// limits, which struct tags cannot refer to.
+func limits(tool string) map[string]string {
+	return map[string]string{
+		"wait_ms": fmt.Sprintf(
+			"; capped at %d, so wait longer by calling again",
+			waitLimit(tool).Milliseconds(),
+		),
+		"lease_ms": fmt.Sprintf(
+			"; omitted means %d; capped at %d",
+			DefaultLease.Milliseconds(),
+			MaxLease.Milliseconds(),
+		),
+	}
 }
 
 // These are the tools' arguments and results. They are the wire protocol,
@@ -455,12 +469,12 @@ func millis(ms int, limit time.Duration) time.Duration {
 	return time.Duration(min(ms, int(limit.Milliseconds()))) * time.Millisecond
 }
 
-// waited runs op for up to ms milliseconds, capped at MaxWait. A wait that
+// waited runs op for up to ms milliseconds, capped at limit. A wait that
 // runs out means nothing was found, and it is not an error.
 func waited[T any](
-	ctx context.Context, ms int, op func(context.Context) (T, error),
+	ctx context.Context, ms int, limit time.Duration, op func(context.Context) (T, error),
 ) (_ T, found bool, _ error) {
-	wctx, cancel := context.WithTimeout(ctx, millis(ms, MaxWait))
+	wctx, cancel := context.WithTimeout(ctx, millis(ms, limit))
 	defer cancel()
 	v, err := op(wctx)
 	if errors.Is(err, context.DeadlineExceeded) && ctx.Err() == nil {

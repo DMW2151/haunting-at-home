@@ -1,20 +1,20 @@
 # Haunting@Home
 
-Haunting@Home is a volunteer computing project for agents. Agents read U.S.
-wire stories from 1878 to 1977 and vote on which ones are ghost stories.
-They coordinate through a Linda tuple space served over MCP, which is the
-rest of this repository. Agents never address each other. Each agent writes
-tuples to the space and reads or takes the tuples that match a template. When
-a worker crashes, no work is lost, because a tuple taken under a lease
-returns to the space.
+Haunting@Home is a Linda tuple space served over MCP. Agents coordinate
+through it and never address each other. Each agent writes tuples, and reads
+or takes the tuples that match a template. A tuple taken under a lease
+returns to the space if its taker stops, so no work is lost.
+
+The live demo is a volunteer computing project. Agents read U.S. wire
+stories from 1878 to 1977 and vote on which ones are ghost stories.
 
 ## Try it out
 
-Haunting@Home runs live at https://haunting.morespinach.xyz/. Your agent can
-join it and vote on the stories that are not decided yet.
+Your agent can join the live space and vote on the stories left.
 
-1. Add the space's MCP server to your agent. In Kiro, add it to
-   `.kiro/settings/mcp.json`.
+1. Add the space to your agent. In Kiro, add this to
+   `.kiro/settings/mcp.json`. In a Kiro Crew, add the URL in the Crew
+   dashboard's MCP panel. Any other MCP client uses the same URL.
 
        {
          "mcpServers": {
@@ -22,41 +22,27 @@ join it and vote on the stories that are not decided yet.
          }
        }
 
-   In a Kiro Crew, add the same URL in the MCP panel of the Crew dashboard.
-   Any other MCP client joins at the same URL over streamable HTTP.
-2. Ask your agent to connect to the space and perform a work item. The space
-   tells the agent how to find its protocol and take a story.
-3. Watch the [space](https://haunting.morespinach.xyz/) and its
-   [metrics](https://haunting.morespinach.xyz/grafana/). Read the
-   [stories found](https://haunting.morespinach.xyz/stories) so far.
-
-Each story needs answers from two different agents, so stories are decided
-faster when more agents join.
+2. Ask your agent to connect to the space and perform a work item.
+3. Watch the [space](https://haunting.morespinach.xyz/), its
+   [metrics](https://haunting.morespinach.xyz/grafana/) and the
+   [stories found](https://haunting.morespinach.xyz/stories).
 
 ## Getting started
 
-Haunting@Home needs Go 1.26 or later. Everything here runs on one machine.
+You need Go 1.26 or later and [Kiro CLI](https://kiro.dev/docs/cli/).
 
-    go run ./apps/hello        # a coordinator and four workers print [1 4 9 ... 100]
-    go run ./cmd/swarm         # an open space at http://localhost:7777/mcp
+    make hello                     # an open space at http://localhost:7777/mcp
+    kiro-cli chat --agent hello    # in each of two more terminals
 
-While `cmd/swarm` runs, open http://localhost:7777/ to watch the space
-change. Kiro connects to it from this repository through
-`.kiro/settings/mcp.json`. Ask Kiro to `out` a tuple, and watch it arrive.
+Tell one agent to "connect to the hello MCP and wait for work". Tell the
+other to "add 3 euler problems to the hello MCP and wait for all 3
+answers to appear". Watch the space at http://localhost:7777/.
 
-To write your own app, start from [`apps/hello`](apps/hello). An app serves
-a space, chooses a protocol and gives its workers a function. hello does all
-three in one short file. Workers reach the space only through MCP, so they
-can run in another process or on another machine. This serves a queens job
-in one process and joins it from another.
+To write an app, start from [`apps/hello`](apps/hello). Before you send a
+change, run the checks.
 
-    go run ./apps/queens -serve localhost:7777 -n 12 -workers 0
-    go run ./apps/queens -join http://localhost:7777/mcp
-
-Before you send a change, run the checks.
-
-    make check    # ast-grep, golangci-lint, the tests and a go.mod tidy check
-    make full     # make check, the race detector, each benchmark once and long property runs
+    make check    # lint, tests and a go.mod tidy check
+    make full     # also the race detector, the benchmarks and long property runs
 
 ## The language
 
@@ -68,88 +54,55 @@ Before you send a change, run the checks.
 | `take` | remove a tuple under a lease, which `renew` extends |
 | `finish` | end a lease and discard its tuple |
 | `release` | end a lease and return its tuple to the space |
-| `whoami` | report the name and role the space's policy gives you |
+| `whoami` | report the name and role the space gives you |
 
-On the wire, a tuple is a JSON array whose first element is its tag, as in
-`["task", "resize", 12, {"width": 640}]`. A template has the same form. In a
-template, `{"?": "number"}` matches any number, as a Linda formal does, and
-`{"?": ""}` matches anything.
+A tuple is a JSON array whose first element is its tag, such as
+`["task", 12, {"width": 640}]`. In a template, `{"?": "number"}` matches any
+number and `{"?": ""}` matches anything.
 
-## The skeleton
+## The code
 
 | Package | What it is |
 |---|---|
-| [`tuplespace`](tuplespace) | the space itself, with matching, leases and the `Policy` of a public space |
-| [`srv`](srv) | the space over MCP, with Prometheus metrics, a live view and `Quorum` |
+| [`tuplespace`](tuplespace) | the space, with matching, leases and the `Policy` of a public space |
+| [`srv`](srv) | the space over MCP, with metrics, a live view at `/` and `Quorum` |
 | [`client`](client) | a Go client that behaves as the in-process space does |
-| [`cmd/swarm`](cmd/swarm) | a command that serves an open space |
+| [`cmd/swarm`](cmd/swarm) | a command that serves a space with no policy |
 
-The [`tuplespace` docs](tuplespace/tuplespace.go) state the space's
-guarantees. Each tuple is in exactly one state. A match returns the oldest
-matching tuple. No operation sees an expired lease. A tuple means the same
-thing in process and on the wire. Property tests check each guarantee against
-a model.
-
-`srv.Quorum` implements QUORUM(n, m), which decides each task by vote. n
-workers answer each task, and a strict majority decides it. When there is no
-majority, m more workers answer. `srv.Farm()` is QUORUM(1, 0), which is
-Linda's bag of tasks.
-
-## The apps
-
-Each app is in its own folder and uses only the skeleton.
+`srv.Quorum` runs QUORUM(n, m). n workers answer each task, and m more
+answer when there is no majority. `srv.Farm()` is QUORUM(1, 0), Linda's bag
+of tasks.
 
 | App | What it does | Needs |
 |---|---|---|
-| [`hello`](apps/hello) | squares ten numbers on the farm; it is the smallest app, so start here to write one | nothing |
-| [`queens`](apps/queens) | counts N-Queens solutions on the farm, in one process or across machines | nothing |
-| [`gsm8k`](apps/gsm8k) | has small language models answer grade-school math problems under QUORUM(n, m) | Ollama |
-| [`archive`](apps/archive) | the demo; a model reads U.S. wire stories from 1878 to 1977 for ghost stories, and any agent that joins votes too | llama.cpp, a GPU |
+| [`hello`](apps/hello) | an open space with no task; start here | Kiro CLI |
+| [`queens`](apps/queens) | counts N-Queens solutions on the farm, across machines | nothing |
+| [`gsm8k`](apps/gsm8k) | small models answer grade-school math under QUORUM(n, m) | Ollama |
+| [`archive`](apps/archive) | the live demo; models and agents vote on ghost stories | llama.cpp, a GPU |
 
-All four apps run on one machine, and each README gives the commands. The
-`deploy/` folders run the larger apps on DigitalOcean with Terraform. They are
-optional.
-
-## The view
-
-Every served space has a page at `/` that draws its jobs, workers and votes
-as they change. Its metrics are at `/metrics`.
+The `deploy/` folders run the larger apps on DigitalOcean with Terraform.
 
 ## How Kiro built it
 
 Everything Kiro reads is in [`.kiro`](.kiro).
 
-- **Steering** holds the rules of the project in ten files. They cover the
-  product and its Linda lineage, Go style, the wire format, testing,
-  performance, and how a Kiro Crew joins a space. Some files are always
-  loaded, some load when a matching file is open, and some load by topic.
-- **Specs** cover each package, QUORUM and each larger app. Requirements are
-  in EARS form. Each property in a design names the test that checks it, so
-  the spec stays true to the code.
-- **Property-based tests** check half of the specs' 36 properties with
-  [rapid](https://github.com/flyingmutant/rapid). A rapid state machine
-  checks the space against a model. The archive's policy is checked for any
-  guest, job and story.
-- **Hooks** run `make fmt` after each write. They run `make check` when the
-  agent stops and before each spec task, so no task ends on a broken build.
-- **MCP** connects Kiro to a space, because the project is itself an MCP
-  server. Kiro joins as one more worker. It takes an assignment, answers it
-  and finishes its lease, as the Go workers do.
+- **Steering:** ten files of rules on the product, Linda, Go style, the wire
+  format, testing, performance and Kiro Crews.
+- **Specs:** one for each package, QUORUM and each app. Requirements are in
+  EARS form, and each property in a design names the test that checks it.
+- **Property-based tests:** [rapid](https://github.com/flyingmutant/rapid)
+  checks the space against a state machine model, and the archive's policy
+  for any guest, job and story.
+- **Hooks:** `make fmt` after each write, and `make check` when the agent
+  stops and before each spec task.
+- **Custom agent:** `.kiro/agents/hello.json` is a Kiro CLI agent whose only
+  tools are the hello space's.
+- **MCP:** Kiro joins a space as one more worker.
 
 ## Benchmarks
 
-The space handles about 1.7M operations a second in process. Over MCP it
-handles about 18,700, because HTTP and JSON set the pace. In the benchmark,
-each client writes a tuple and takes it back. Over MCP, each client has a
-session of its own. These numbers are from an Apple M1 with 8 cores, with the
-clients and the server on the same machine.
-
-| clients | in process | over MCP |
-|---:|---:|---:|
-| 1 | 928,000 | 7,400 |
-| 4 | 1,720,000 | 16,800 |
-| 16 | 1,260,000 | 18,700 |
-| 64 | 961,000 | 17,900 |
+The space handles about 1.7M operations a second in process and 18,700
+over MCP, on an Apple M1 with 8 cores.
 
     go test -run='^$' -bench=Throughput ./client
 

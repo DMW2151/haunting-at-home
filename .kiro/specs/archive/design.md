@@ -17,9 +17,8 @@ over HTTPS, with a certificate from Let's Encrypt.
                                   └→ /stories, /metrics, the view
 
 The Store gets each year once and keeps only its Stories, as gzipped JSON
-lines. The Coordinator streams a year
-from the Store one chunk at a time, so a year with hundreds of thousands of
-articles never sits in memory.
+lines. The Coordinator streams a year from the Store one chunk at a time,
+so a year with hundreds of thousands of articles never sits in memory.
 
 ## Components and Interfaces
 
@@ -32,10 +31,8 @@ articles never sits in memory.
   `-chunk` Stories, 5000 by default. `decide` runs one `chunk` as a job, and
   its `Decided` hook keeps each Find at once.
 - `newPolicy()` in `policy.go` makes the Roles guest and coordinator. A
-  guest's leases last at most a minute. A job ends only when every Story is
-  decided, so a guest that holds the last Assignments and stops answering
-  stalls every Worker until its lease lapses. `grant` reads the `-tokens` file, where each line is a SHA-256, a name and
-  a Role.
+  guest's leases last at most a minute. `grant` reads the `-tokens` file,
+  where each line is a SHA-256, a name and a Role.
 - A Worker's `model.judge` asks llama-server's `/v1/systemone` one
   yes-or-no question. It answers 1 if the probability of yes is at least a
   half. It retries a failed call and waits while llama-server restarts.
@@ -99,7 +96,7 @@ remain. A second replay leaves one year and its first chunk not marked
 done, as if the Archive had stopped there. It decides only that chunk
 again, keeps nothing twice and gets no year twice. Test: `TestArchive`.
 
-**Validates: Requirements 1.1, 1.2, 1.3, 2.1, 4.2**
+**Validates: Requirements 1.1, 1.2, 1.3, 2.1**
 
 ### Property 2: The Store gets each year once
 
@@ -123,4 +120,12 @@ A guest may read any tuple. A guest may join, take and answer only as
 itself. The coordinator may do any operation. A token in the file names its
 Caller. A file that does not parse is refused. Test: `TestPolicy`.
 
-**Validates: Requirements 4.1, 5.1, 5.2, 5.3**
+**Validates: Requirements 5.1, 5.2, 5.3**
+
+## Testing Strategy
+
+- `TestArchive` runs its Workers by calling `work` directly. `joined`,
+  `workAt` and `model.judge`'s retries need a live llama-server, so no test
+  runs them.
+
+  **Not validated: Requirements 4.1, 4.2**

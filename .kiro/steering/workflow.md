@@ -5,7 +5,7 @@ inclusion: always
 # Workflow
 
 Work in small steps. Finish each step. The user often stops to refine one
-piece; follow that.
+piece. Follow that.
 
 ## Specs
 
@@ -27,7 +27,7 @@ piece; follow that.
 
 | Event | Hook | Runs | If it fails |
 |---|---|---|---|
-| The agent writes a file | `format` | `make fmt` | Nothing; `make check` reports it. |
+| The agent writes a file | `format` | `make fmt` | Nothing happens. `make check` reports it. |
 | The agent stops | `stop-check` | `make check` | The agent continues, with the failure. |
 | A spec task starts | `task-check` | `make check` | The task does not start. |
 

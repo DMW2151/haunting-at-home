@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" width="600" height="240" font-family="Georgia, serif" font-size="15" fill="#1a1a1a">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#790ECB"/>
+    </marker>
+  </defs>
+  <g stroke="#790ECB" stroke-width="1.5" fill="#fff">
+    <rect x="10" y="88" width="110" height="64" rx="6"/>
+    <rect x="480" y="88" width="110" height="64" rx="6"/>
+    <rect x="180" y="10" width="240" height="220" rx="14" fill="#E9D8FA"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="65" y="125">process A</text>
+    <text x="535" y="125">process B</text>
+    <text x="300" y="42" font-style="italic" fill="#790ECB">the tuple space</text>
+  </g>
+  <g font-family="Menlo, monospace" font-size="12">
+    <text x="204" y="88">("task",<tspan x="290">1, 7)</tspan></text>
+    <text x="204" y="120">("task",<tspan x="290">2, 9)</tspan></text>
+    <text x="204" y="152">("result",<tspan x="290">1, 49)</tspan></text>
+    <text x="204" y="184">("result",<tspan x="290">2, 81)</tspan></text>
+  </g>
+  <g stroke="#790ECB" stroke-width="1.5" marker-end="url(#a)">
+    <line x1="120" y1="106" x2="178" y2="106"/>
+    <line x1="178" y1="134" x2="122" y2="134"/>
+    <line x1="422" y1="106" x2="478" y2="106"/>
+    <line x1="478" y1="134" x2="422" y2="134"/>
+  </g>
+  <g font-family="Menlo, monospace" font-size="13" text-anchor="middle" fill="#790ECB">
+    <text x="150" y="99">out</text>
+    <text x="150" y="152">in</text>
+    <text x="450" y="99">in</text>
+    <text x="450" y="152">out</text>
+  </g>
+</svg>

@@ -14,9 +14,9 @@ this package, but it has its own spec in `.kiro/specs/quorum/`.
 - **MCP_Server**: `srv.New`, which exposes a Space as MCP tools, and
   `srv.Handler` and `srv.Serve`, which serve it over HTTP.
 - **Swarm_Command**: the program `cmd/swarm`, which serves a Space over HTTP.
-- **MaxWait**, **DefaultLease**, **MaxLease**: the limits of the
-  MCP_Server. One blocking call waits at most 2 seconds. A Lease lasts 1
-  minute by default and at most 1 hour.
+- **MaxWait**, **MaxReadWait**, **DefaultLease**, **MaxLease**: the limits
+  of the MCP_Server. One in or take waits at most 2 seconds, and one rd at
+  most 30 seconds. A Lease lasts 1 minute by default and at most 1 hour.
 - **Guest**: a Caller with no Token. The MCP_Server gives it the Name
   `guest-` and 48 bits of a hash of the ID of its session.
 - **Session**: a connected MCP client.
@@ -37,13 +37,13 @@ this package, but it has its own spec in `.kiro/specs/quorum/`.
 #### Acceptance Criteria
 
 1. THE MCP_Server SHALL expose the tools out, rd, in, take, renew, finish and release, each of which calls the Space operation of the same name with the arguments of the tool.
-2. WHEN rd, in or take is called with wait_ms, THE MCP_Server SHALL wait for a match for at most the lesser of wait_ms and MaxWait.
+2. WHEN in or take is called with wait_ms, THE MCP_Server SHALL wait for a match for at most the lesser of wait_ms and MaxWait. WHEN rd is called with wait_ms, it SHALL wait for at most the lesser of wait_ms and MaxReadWait.
 3. WHEN the wait of an rd, in or take call ends without a match, THE MCP_Server SHALL return found false.
 4. WHEN take or renew is called without lease_ms, THE MCP_Server SHALL use DefaultLease.
 5. THE MCP_Server SHALL cap each lease duration at MaxLease.
 6. IF the Space or the Guard returns an error, THEN THE MCP_Server SHALL return a tool error whose text is the text of the error.
 7. IF the arguments of a tool hold an unknown field or do not decode into the argument type of the tool, THEN THE MCP_Server SHALL return a tool error.
-8. THE MCP_Server SHALL state MaxWait in the wait_ms descriptions that clients read.
+8. THE MCP_Server SHALL state the cap of each wait_ms and lease_ms in the descriptions that clients read.
 
 ### Requirement 2: Callers
 
@@ -81,12 +81,11 @@ this package, but it has its own spec in `.kiro/specs/quorum/`.
 
 ### Requirement 5: Where the metrics are shown
 
-**User Story:** As a viewer of a demo, I want to see the connected clients and their calls a second, so that new workers show when they join.
+**User Story:** As an operator, I want the metrics in the Prometheus format, so that Prometheus can scrape them.
 
 #### Acceptance Criteria
 
 1. THE MCP_Server SHALL serve the Metrics at /metrics in the Prometheus text format.
-2. THE Viewer SHALL show the Sessions that made a Call in the last minute, and the Calls a second.
 
 ### Requirement 6: The command
 

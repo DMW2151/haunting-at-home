@@ -24,7 +24,6 @@ provider "kubernetes" {
   cluster_ca_certificate = base64decode(digitalocean_kubernetes_cluster.swarm.kube_config[0].cluster_ca_certificate)
 }
 
-
 variable "name" {
   description = "Name of the cluster and its node pool."
   type        = string
@@ -121,7 +120,6 @@ resource "terraform_data" "image" {
   depends_on = [digitalocean_container_registry.swarm]
 }
 
-
 variable "worker_cpu" {
   description = "CPUs per worker pod, which is also its number of worker goroutines. 3 fits a c-4 node beside the system pods."
   type        = number
@@ -129,13 +127,13 @@ variable "worker_cpu" {
 }
 
 variable "n" {
-  description = "Board size. 17 takes about a minute on one core, and 18 takes about six."
+  description = "Board size. 17 takes about a minute and a half on one core, and 18 about ten minutes."
   type        = number
   default     = 18
 }
 
 variable "depth" {
-  description = "Rows placed per task. For n=18, depth 3 makes 3420 tasks of about 0.1 s."
+  description = "Rows placed per task. For n=18, depth 3 makes 3420 tasks of about 0.2 s."
   type        = number
   default     = 3
 }

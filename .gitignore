@@ -24,3 +24,6 @@ crash*.log
 override.tf
 *_override.tf
 .terraformrc
+
+# Kiro CLI settings locks.
+.kiro/settings/*.lock

@@ -41,8 +41,9 @@ These are the models.
   `Rdp` or `Inp`, because over MCP a cancelled context aborts the call.
 - Matching is JSON equality, so `1` equals `1.0`. Compare canonical JSON
   with `jsonOf`, not Go values.
-- An external test that needs an unexported value gets it from
-  `export_test.go` in the package, as `srv` does.
+- An external test that needs an unexported value gets it from an
+  internal test file of the package, as `srv/srv_test.go` exports
+  `QuorumCounts`.
 
 ## Failures
 

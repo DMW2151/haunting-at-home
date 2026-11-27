@@ -11,8 +11,9 @@ An app is the visible use of the space. Each app has its own folder in
 
 ## Layout
 
-- `main.go` has the flags and the modes. A served app has `-serve`, which
-  runs the space and the coordinator, and `-join`, which runs workers.
+- `main.go` has the flags and the modes. An app with a coordinator has
+  `-serve`, which runs the space and the coordinator, and `-join`, which
+  runs workers.
 - The other `.go` files have the tasks, the work function and the outputs.
 - The `*_test.go` files have a test for each requirement of the spec.
 - `README.md` says what the app does and how to run it locally.

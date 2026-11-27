@@ -2,6 +2,7 @@
 #
 #   make fmt      gofmt, goimports, and golines (splits lines over 100 columns)
 #   make check    ast-grep, golangci-lint, go test and a go.mod tidy check
+#   make hello    serves hello, an open space, on localhost:7777
 #   make full     make check, the race detector, each benchmark once and the
 #                 property grinds, in about two minutes
 #   make bench LABEL=base [RUN=regex]     -count=6, to .perf/LABEL/bench.txt
@@ -15,7 +16,10 @@ SHELL := bash
 .SHELLFLAGS := -eu -o pipefail -c
 export PATH := $(PATH):/opt/homebrew/bin:/usr/local/bin:/usr/local/go/bin:$(HOME)/go/bin
 
-.PHONY: fmt check lint test tidy full race bench-once grind bench compare prof
+.PHONY: hello fmt check lint test tidy full race bench-once grind bench compare prof
+
+hello:
+	go run ./apps/hello
 
 fmt:
 	golangci-lint fmt

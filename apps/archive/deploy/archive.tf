@@ -1,4 +1,3 @@
-
 locals {
   ns    = kubernetes_namespace_v1.archive.metadata[0].name
   model = "h2o-lightning-4b" # Workers are h2o-lightning-4b-<uuid>.
@@ -37,7 +36,6 @@ resource "kubernetes_secret_v1" "tokens" {
   }
   data = { tokens = local.tokens }
 }
-
 
 resource "kubernetes_persistent_volume_claim_v1" "store" {
   metadata {
@@ -114,7 +112,6 @@ resource "kubernetes_service_v1" "store" {
     }
   }
 }
-
 
 resource "kubernetes_persistent_volume_claim_v1" "state" {
   metadata {
@@ -216,7 +213,6 @@ resource "kubernetes_service_v1" "archive" {
   }
 }
 
-
 resource "kubernetes_deployment_v1" "llama" {
   wait_for_rollout = false # Apply returns; the pods come up on their own.
   metadata {
@@ -297,8 +293,6 @@ resource "kubernetes_service_v1" "llama" {
   }
 }
 
-# A StatefulSet, so that each pod finds its token by its name.
-
 resource "kubernetes_secret_v1" "worker_tokens" {
   metadata {
     name      = "worker-tokens"
@@ -318,6 +312,7 @@ resource "kubernetes_service_v1" "worker" {
   }
 }
 
+# A StatefulSet, so that each pod finds its token by its name.
 resource "kubernetes_stateful_set_v1" "worker" {
   wait_for_rollout = false # Apply returns; the pods come up on their own.
   metadata {

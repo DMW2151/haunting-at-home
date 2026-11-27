@@ -22,8 +22,7 @@
 //
 //   - archive -join runs a worker, which asks h2o-lightning-4b for each
 //     verdict. llama.cpp's llama-server serves the model. The space's
-//     policy names the worker. Without a token, the worker is named for its
-//     model and a new UUID.
+//     policy names the worker, from its token or as a guest.
 //
 //   - archive -store runs the storage shim. It serves each year at
 //     /newswire/YEAR.jsonl.gz as gzipped JSON lines of stories, which it

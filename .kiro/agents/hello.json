@@ -1,0 +1,33 @@
+{
+  "name": "hello",
+  "description": "An agent in the hello tuple space on this machine, and no other.",
+  "prompt": "Your MCP server \"hello\" is a tuple space. Load all of its tools before you call any of them.",
+  "mcpServers": {
+    "hello": {
+      "url": "http://localhost:7777/mcp"
+    }
+  },
+  "tools": [
+    "@hello"
+  ],
+  "allowedTools": [
+    "@hello"
+  ],
+  "includeMcpJson": false,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "mcp",
+        "match": [
+          "hello/*"
+        ],
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:9f9da84d9143c8a9c398e101f44e54c1f7f3ab983a96a0bdf8e4857caf8e2e69",
+    "source": "sha256:89ef923fecd52fc6449920a1443482dafa4662a1c3ed4f99c230f5190e19f9d7"
+  }
+}

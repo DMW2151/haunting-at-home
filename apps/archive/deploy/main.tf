@@ -83,19 +83,13 @@ resource "digitalocean_kubernetes_node_pool" "gpu" {
   node_count = var.gpus
 }
 
-moved {
-  from = digitalocean_kubernetes_node_pool.gpu
-  to   = digitalocean_kubernetes_node_pool.gpu[0]
-}
-
-# The tag is a hash of the build's inputs, so an unchanged checkout builds nothing.
-
 resource "digitalocean_container_registry" "swarm" {
   count                  = var.create_registry ? 1 : 0
   name                   = var.registry
   subscription_tier_slug = "starter" # Free: one repository, 500 MB.
 }
 
+# The tag is a hash of the build's inputs, so an unchanged checkout builds nothing.
 locals {
   root = abspath("${path.module}/../../..")
   build_inputs = sort(concat(
