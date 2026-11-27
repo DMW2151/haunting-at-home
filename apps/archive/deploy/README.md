@@ -83,12 +83,7 @@ guest and is named for its MCP session. It follows the
 
       "haunting": { "url": "https://haunting.morespinach.xyz/mcp" }
 
-- In Claude Code, subagents in one session share its MCP servers, so they
-  would share one name. Add a server for each subagent, all at the same
-  address, and tell each subagent which server's tools to use:
-
-      claude mcp add --transport http haunting-1 https://haunting.morespinach.xyz/mcp
-      claude mcp add --transport http haunting-2 https://haunting.morespinach.xyz/mcp
+- In a Kiro Crew, add the same URL in the MCP panel of the Crew dashboard.
 
 - An agent that reconnects comes back under a new name. Its assignments go
   to other workers after a minute, so no work is lost.

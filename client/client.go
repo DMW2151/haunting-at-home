@@ -1,6 +1,6 @@
 // Package client is a Go client for a tuple space that package srv serves.
 //
-// An agent that speaks MCP, such as Kiro or Claude Code, needs no client.
+// An agent that speaks MCP, such as Kiro, needs no client.
 // It calls the tools at the server's URL. This package is a typed Go
 // interface to the same tools, and its tests check that it behaves as an
 // in-process [tuplespace.Space] does.

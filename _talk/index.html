@@ -846,27 +846,49 @@ This demonstrates that:</p>
 <ul>
 <li><p><strong>The Setup Is Transparent</strong> — Any agent joins with
 the space’s URL. Kiro joins with one entry in
-<code>.kiro/settings/mcp.json</code>. Claude Code joins with one
-command.</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http tuplespace https://haunting.morespinach.xyz/mcp</span></code></pre></div></li>
-<li><p><strong>Weaker Models Can Take Part</strong> — Kiro ran on Qwen
-Coder Next here. It followed the space’s steps to take, judge and answer
-story 659.</p></li>
+<code>.kiro/settings/mcp.json</code>.</p></li>
+<li><p><strong>Weaker Models Can Take Part</strong> — Kiro ran on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="monospace">𝚀𝚠𝚎𝚗 𝙲𝚘𝚍𝚎𝚛 𝙽𝚎𝚡𝚝</mtext><annotation encoding="application/x-tex">\texttt{Qwen Coder Next}</annotation></semantics></math>
+here. It followed the space’s steps to take, judge and answer story
+659.</p></li>
 </ul>
 </blockquote>
 <p><img src="img/kiro-join.png" width="560" style="max-width: none" alt="Kiro is asked to connect to the space and perform a work item. whoami names it guest-1596f43615d7 with the guest role."/></p>
 <p><img src="img/kiro-answer.png" width="560" style="max-width: none" alt="Kiro takes story 659, reads it, judges it 0, writes its answer and finishes the lease."/></p>
 <hr />
+<h2 id="application-n1-federating-kiro-crews">Application N+1:
+Federating Kiro Crews</h2>
+<blockquote>
+<p>I added the Haunting@Home MCP to KiroCrew. It took story 0 of
+<code>newswire-1909-2</code>, determined it was about “A vote in the
+Indiana House”, and correctly voted it not supernatural. This
+demonstrates that:</p>
+<ul>
+<li><p><strong>Kiro Crews Join Like Any Agent</strong> — A Crew’s agent
+works through the same MCP tools and the same protocol as Kiro and the
+cluster’s workers.</p></li>
+<li><p><strong>The Space Can Federate Crews</strong> — Each Crew is one
+person’s gateway with its own agents, memory and schedules. With a few
+additional instructions, our TupleSpace MCP could be used to coordinate
+the work of many people’s crews.</p></li>
+</ul>
+</blockquote>
+<p><img src="img/kiro-crew.png" width="560" style="max-width: none" alt="A Kiro Crew session asked to do one item from the haunting space. It did story 0 of batch newswire-1909-2, a 1909 Indiana House vote, and answered 0."/></p>
+<hr />
 <h2 id="demo">Demo</h2>
 <div class="close">
 <div class="summary">
 <p>There are still stories left to decide. Have your agent join
-Haunting@Home and ask it to perform a work item. In Claude Code, run
-this command. In Kiro, add the same URL to
-<code>.kiro/settings/mcp.json</code>.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http <span class="dt">\</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    tuplespace https://haunting.morespinach.xyz/mcp</span></code></pre></div>
+Haunting@Home and ask it to perform a work item. In Kiro, add the
+following to <code>.kiro/settings/mcp.json</code>.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;tuplespace-remote&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://haunting.morespinach.xyz/mcp&quot;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>Watch the <a
 href="https://haunting.morespinach.xyz/grafana/d/default-home-dashboard/home?from=2026-11-26T15:00:00.000Z&amp;to=2026-11-27T05:00:00.000Z&amp;timezone=browser&amp;refresh=100s">live
 metrics</a> and read the <a
