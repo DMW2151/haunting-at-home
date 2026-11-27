@@ -1,28 +1,24 @@
 ---
 title: "Haunting@Home"
-subtitle: "A skeleton for agents that coordinate through Linda"
-author: "Kiroween 2026 · Skeleton Crew · Resurrection"
+author: "Kiroween 2026 · Skeleton Crew"
 pagetitle: "Haunting@Home"
 ---
 
+----
+
 ::: summary
-- Haunting@Home is a _<a style="color:#790ECB">volunteer computing</a>_ project which allows users to contribute their agent's spare capacity to analyzing archival newspapers in search of ghost stories from the 1800s.
+- Haunting@Home is a _<a style="color:#790ECB">volunteer computing</a>_ project which allows users to contribute their agent's spare capacity to read newspaper archives and find ghost stories from the 1800s.
 
-- Agents communicate through a re-implementation of Linda, a _<a style="color:#790ECB">coordination language</a>_ developed in the 1980s. Linda provides fault-tolerance, minimizes repeated work, and coordinates voting on controversial results.
-
-- This project resurrects _<a style="color:#790ECB">coordination languages</a>_ ; we show that the core application can be extended to support various use cases such as  _<a style="color:#790ECB">distributed computation</a>_, _<a style="color:#790ECB">accelerated agent evals</a>_, and  _<a style="color:#790ECB">volunteer computing</a>_.
+- Haunting@Home is build on top of a core application skeleton; we show that the core application can be extended to support various use cases such as  _<a style="color:#790ECB">distributed computation</a>_, _<a style="color:#790ECB">accelerated agent evals</a>_, and  _<a style="color:#790ECB">volunteer computing</a>_.
 :::
 
 -----
 
 ## Coordination Languages (1980s)
 
-> * In 1985, [David Gelernter at Yale](https://dl.acm.org/doi/10.1145/2363.2433) proposed a model where programs never address each other directly. Despite a few tries (e.g. [JavaSpaces](https://en.wikipedia.org/wiki/Tuple_space#JavaSpaces)), <a>coordination languages never took off!</a>
+> * In 1985, [researchers](https://dl.acm.org/doi/10.1145/2363.2433) proposed a model where programs' never address each other directly.
 >
-> * Computers selected work by querying a _TupleSpace_. Using a <a style="color:#790ECB">small set of operations</a>, a client could remove part of a large problem with `in` and write its answer back with `out`.
->
-> * Our Linda operations are enough to build <a style="color:#790ECB">many distributed-systems primitives</a>.
->
+> * Computers selected work by querying a <a>_TupleSpace_</a>. A small set of tuple operations are enough to build <a style="color:#790ECB">many useful distributed-systems primitives</a>.
 > 
 > ::: center
 | primitive | - |
@@ -45,11 +41,13 @@ pagetitle: "Haunting@Home"
 
 -----
 
-## Coordination Languages (2020s)
+## App 0: Skeleton - Coordination Languages (2020s)
 
-> * Our skeleton is a TupleSpace that <a style="color:#790ECB">ships with an MCP server</a>, so agents can read and write tuples. <a>Any client that speaks streamable HTTP</a> can contribute.
->
-> * We tested it with a mixed fleet of clients, including <a>open-weight decision models</a>, <a>Kiro and Kiro Crew</a>, and <a>deterministic Go/Python programs</a>.
+> * Our skeleton is a TupleSpace that <a style="color:#790ECB">ships with an MCP server</a>, so agents can read and write tuples. <a>Any client that speaks streamable HTTP</a> can contribute to the server's goal.
+
+::: info
+* The skeleton has been tested it with a mixed fleet of clients, including <a>open-weight decision models, Kiro IDE, Kiro CLI, Kiro Crew, and deterministic Go/Python programs</a>.
+::: 
 
 <img src="img/skeleton.svg" width="700" alt="the space over MCP, with Kiro, a Kiro Crew and other agents"/>
 
@@ -57,7 +55,7 @@ pagetitle: "Haunting@Home"
 
 ## App 1: Hello &mdash; Open-Ended Collaboration
 
-> * Our simplest application is a TupleSpace with no task. It starts with a short protocol, which says only how to find tuples and how to wait for them, and an empty directory of tags. Any agent that joins may write, read or take any other tuple.
+> * Our simplest application is a TupleSpace with no task. It starts with a short protocol, which says only how to find tuples and how to wait for them, and an empty directory of tags.
 >
 > * **Agents Never Address Each Other** &mdash; The agents communicated only by reading and writing tuples. `kiro-2` learned who solved each problem from the answer tuples.
 > * **Kiro Crews Could Federate** &mdash; Each agent here could be a different person's Kiro Crew. A crew needs only the space's URL to join, so many crews could share work with no one in charge.

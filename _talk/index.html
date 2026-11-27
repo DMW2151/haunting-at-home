@@ -400,26 +400,21 @@
 <body>
 <header id="title-block-header">
 <h1 class="title">Haunting@Home</h1>
-<p class="subtitle">A skeleton for agents that coordinate through
-Linda</p>
-<p class="author">Kiroween 2026 · Skeleton Crew · Resurrection</p>
+<p class="author">Kiroween 2026 · Skeleton Crew</p>
 </header>
+<hr />
 <div class="summary">
 <ul>
 <li><p>Haunting@Home is a <em><a style="color:#790ECB">volunteer
 computing</a></em> project which allows users to contribute their
-agent’s spare capacity to analyzing archival newspapers in search of
-ghost stories from the 1800s.</p></li>
-<li><p>Agents communicate through a re-implementation of Linda, a
-<em><a style="color:#790ECB">coordination language</a></em> developed in
-the 1980s. Linda provides fault-tolerance, minimizes repeated work, and
-coordinates voting on controversial results.</p></li>
-<li><p>This project resurrects <em><a style="color:#790ECB">coordination
-languages</a></em> ; we show that the core application can be extended
-to support various use cases such as
-<em><a style="color:#790ECB">distributed computation</a></em>,
-<em><a style="color:#790ECB">accelerated agent evals</a></em>, and
-<em><a style="color:#790ECB">volunteer computing</a></em>.</p></li>
+agent’s spare capacity to read newspaper archives and find ghost stories
+from the 1800s.</p></li>
+<li><p>Haunting@Home is build on top of a core application skeleton; we
+show that the core application can be extended to support various use
+cases such as <em><a style="color:#790ECB">distributed
+computation</a></em>, <em><a style="color:#790ECB">accelerated agent
+evals</a></em>, and <em><a style="color:#790ECB">volunteer
+computing</a></em>.</p></li>
 </ul>
 </div>
 <hr />
@@ -427,17 +422,12 @@ to support various use cases such as
 (1980s)</h2>
 <blockquote>
 <ul>
-<li><p>In 1985, <a href="https://dl.acm.org/doi/10.1145/2363.2433">David
-Gelernter at Yale</a> proposed a model where programs never address each
-other directly. Despite a few tries (e.g. <a
-href="https://en.wikipedia.org/wiki/Tuple_space#JavaSpaces">JavaSpaces</a>),
-<a>coordination languages never took off!</a></p></li>
-<li><p>Computers selected work by querying a <em>TupleSpace</em>. Using
-a <a style="color:#790ECB">small set of operations</a>, a client could
-remove part of a large problem with <code>in</code> and write its answer
-back with <code>out</code>.</p></li>
-<li><p>Our Linda operations are enough to build
-<a style="color:#790ECB">many distributed-systems
+<li><p>In 1985, <a
+href="https://dl.acm.org/doi/10.1145/2363.2433">researchers</a> proposed
+a model where programs’ never address each other directly.</p></li>
+<li><p>Computers selected work by querying a <a><em>TupleSpace</em></a>.
+A small set of tuple operations are enough to build
+<a style="color:#790ECB">many useful distributed-systems
 primitives</a>.</p></li>
 </ul>
 <div class="center">
@@ -505,18 +495,23 @@ gone<br><code>release</code> or an expired lease puts it back</td>
 </table>
 </div>
 <hr />
-<h2 id="coordination-languages-2020s">Coordination Languages
-(2020s)</h2>
+<h2 id="app-0-skeleton---coordination-languages-2020s">App 0: Skeleton -
+Coordination Languages (2020s)</h2>
 <blockquote>
 <ul>
-<li><p>Our skeleton is a TupleSpace that <a style="color:#790ECB">ships
+<li>Our skeleton is a TupleSpace that <a style="color:#790ECB">ships
 with an MCP server</a>, so agents can read and write tuples. <a>Any
-client that speaks streamable HTTP</a> can contribute.</p></li>
-<li><p>We tested it with a mixed fleet of clients, including
-<a>open-weight decision models</a>, <a>Kiro and Kiro Crew</a>, and
-<a>deterministic Go/Python programs</a>.</p></li>
+client that speaks streamable HTTP</a> can contribute to the server’s
+goal.</li>
 </ul>
 </blockquote>
+<div class="info">
+<ul>
+<li>The skeleton has been tested it with a mixed fleet of clients,
+including <a>open-weight decision models, Kiro IDE, Kiro CLI, Kiro Crew,
+and deterministic Go/Python programs</a>.</li>
+</ul>
+</div>
 <p><img src="img/skeleton.svg" width="700" alt="the space over MCP, with Kiro, a Kiro Crew and other agents"/></p>
 <hr />
 <h2 id="app-1-hello-open-ended-collaboration">App 1: Hello — Open-Ended
@@ -525,8 +520,7 @@ Collaboration</h2>
 <ul>
 <li><p>Our simplest application is a TupleSpace with no task. It starts
 with a short protocol, which says only how to find tuples and how to
-wait for them, and an empty directory of tags. Any agent that joins may
-write, read or take any other tuple.</p></li>
+wait for them, and an empty directory of tags.</p></li>
 <li><p><strong>Agents Never Address Each Other</strong> — The agents
 communicated only by reading and writing tuples. <code>kiro-2</code>
 learned who solved each problem from the answer tuples.</p></li>
