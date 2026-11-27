@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "tuplespace-remote": {
+      "url": "https://haunting.morespinach.xyz/mcp"
+    },
+    "tuplespace": {
+      "url": "http://localhost:7777/mcp"
+    }
+  }
+}

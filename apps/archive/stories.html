@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stories Found</title>
+<style>
+  /* The talk's colors: ink, greys, Kiro's purple and its light fill. */
+  :root { --kiro: #790ECB; --kiro-light: #F3EAFD; --muted: #606060; }
+  html { color: #1a1a1a; background: #FAFAFA; font-size: 20px; line-height: 1.3; }
+  body { max-width: 800px; margin: 0 5rem 0 100px; padding: 50px 0; font-family: math; }
+  h1 { font-size: 1.8em; margin: 0 0 1.5rem; }
+  .credit { margin: 0.75rem 0 0; color: var(--muted); font-size: 16px; }
+  hr { margin: 1.5rem 0 2rem; border: none; border-top: 1px solid #e0e0e0; }
+  .story { margin: 0 0 2rem; padding-left: 1rem; border-left: 4px solid var(--kiro); }
+  .meta { font-size: 16px; color: var(--muted); font-style: italic; margin: 0 0 0.25rem; }
+  /* A story shows its first five lines. A click shows all of it, and
+     another click shows five lines again. */
+  .text {
+    margin: 0;
+    hyphens: auto;
+    cursor: pointer;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+  }
+  .text.open { display: block; }
+  .none { color: #aaaaaa; font-style: italic; }
+  form { margin: 0; }
+  input {
+    font: inherit;
+    font-size: 16px;
+    width: 20rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    background: var(--kiro-light);
+    color: #1a1a1a;
+  }
+  input::placeholder { color: var(--muted); }
+  input:focus { outline: 2px solid var(--kiro); }
+</style>
+</head>
+<body>
+<h1>Stories Found</h1>
+<form action="/stories"><input type="search" name="q" value="{{.Q}}"
+  placeholder="Search"></form>
+<p class="credit">The stories are from NewsWire on Hugging Face. Dell et al.
+  at Harvard published it under CC-BY 4.0.</p>
+<hr>
+{{range .Finds}}<div class="story">
+  <p class="meta">{{.Date}}</p>
+  <p class="text">{{.Text}}</p>
+</div>
+{{else}}<p class="none">{{if .Q}}No story contains “{{.Q}}”.
+  {{- else}}The vote has found no supernatural story yet.{{end}}</p>
+{{end}}<script>
+  // A click on a story shows all of it, or five lines again.
+  for (const t of document.querySelectorAll(".text")) {
+    t.addEventListener("click", () => t.classList.toggle("open"));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="google" content="notranslate">
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>$pagetitle$</title>
+  <style>
+    $styles.html()$
+
+    :root {
+      --kiro: #790ECB;
+      /* The slide's two columns: what it shows on the left, its point on
+         the right. */
+      --left: 500px;
+      --right: 690px;
+    }
+
+    html {
+      color: #1a1a1a;
+      background-color: #FAFAFA; /* The inverse of #050505, just off white. */
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    body {
+      min-width: 1200px;
+      max-width: none;
+      font-size: 20px;
+      line-height: 1.25;
+      margin-left: 60px;
+      font-family: math;
+      hyphens: manual;
+      padding-bottom: 100vh; /* So the last slide can scroll to the top. */
+    }
+
+    /* The slide's point, in a sentence, with its sources inline. */
+    body > blockquote {
+      width: var(--right);
+      border-left: 4px solid var(--kiro);
+      padding-left: 1rem;
+      margin: 0 0 1rem 2.5rem; /* Its top meets the top of what it is beside. */
+      color: #1a1a1a;
+      float: right;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    body > blockquote p { margin: 0 0 0.75rem 0; }
+    body > blockquote li { margin-bottom: 0.75em; }
+    body > blockquote strong { color: var(--kiro); } /* The font has no bold, so color marks it. */
+    .big { display: block; font-size: 64px; line-height: 1; color: var(--kiro); margin-bottom: 0.5rem; }
+
+    h1 {
+      width: 800px;
+      font-size: 1.8em;
+    }
+
+    /* The title, centred over the page as pandoc centres the line below it. */
+    #title-block-header h1 { width: auto; }
+
+    h2 {
+      white-space: nowrap;
+      font-size: 1.5em;
+    }
+
+    a { color: var(--kiro); }
+
+    body > p { min-width: var(--left); max-width: var(--left); }
+    body > ul, body > ol { max-width: var(--left); }
+
+    table {
+      display: table; /* Not pandoc's full-width block, which drops below a side note. */
+      width: auto;
+      border-collapse: collapse;
+      max-width: var(--left);
+      font-size: 18px;
+    }
+    thead { border-bottom: 1px solid var(--kiro); }
+    col { width: auto !important; } /* Columns fit their content, not pandoc's shares. */
+    th { text-align: left; }
+    td:first-child, td:first-child code { white-space: nowrap; } /* A row's name stays on one line. */
+    th, td { padding: 0.25rem 1rem 0.25rem 0; }
+
+    pre { max-width: var(--left); font-size: 14px; }
+
+    img { max-width: 100%; height: auto; }
+    /* Images sit centred in the left column, which leaves room for the
+       claim beside them. */
+    body > figure, body > p:has(> img) { width: var(--left); min-width: 0; margin-left: 0; margin-right: 0; text-align: center; }
+    figcaption { font-size: 16px; color: #606060; font-style: italic; }
+
+    /* A slide break: a full screen of space, so that the arrow keys clear
+       one slide before the next arrives. */
+    hr {
+      border: 0;
+      margin: 100vh 0 0 0;
+      padding-top: 30px;
+    }
+
+    /* The summary under the title. */
+    .summary {
+      width: 820px;
+      margin: 5rem auto 0 auto;
+      padding: 2.5rem 3.5rem;
+      background: #F3EAFD;
+      border-radius: 8px;
+      font-size: 20px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .summary ul { margin: 0; padding-left: 1.2em; }
+    .summary li { margin: 0 0 1.5em 0; }
+    .summary li:last-child { margin-bottom: 0; }
+    .summary li::marker { color: var(--kiro); }
+    /* The closing slide: the takeaways and how to join, side by side. */
+    .close { display: flex; gap: 2rem; width: 1240px; margin-top: 3rem; }
+    .close > .summary { flex: 1; width: auto; margin: 0; }
+
+    /* A sidebar: a note in the right column, under the claim. */
+    .info {
+      float: right;
+      clear: right;
+      width: var(--right);
+      box-sizing: border-box;
+      margin: 2rem 0 0 2.5rem;
+      padding: 1.5rem 2rem;
+      background: #F3EAFD;
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .info ul { margin: 0; padding: 0; list-style: none; }
+
+    .fn { font-size: 14px; color: #606060; margin-top: 24px; }
+
+    /* Tables and charts centred in the column left of the claim. */
+    .center { width: var(--left); }
+    .center table, .center svg { margin-left: auto; margin-right: auto; }
+    .center svg { display: block; }
+
+    .placeholder {
+      width: var(--left);
+      height: 360px;
+      border: 1px dashed var(--kiro);
+      color: var(--kiro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+  </style>
+  <script>
+    // The arrow keys move between slides, which begin at each <hr>; before
+    // the first is the title slide.
+    function slides() { return [...document.querySelectorAll("hr")]; }
+    function current() {
+      let i = -1;
+      slides().forEach((hr, j) => { if (hr.getBoundingClientRect().top <= 1) i = j; });
+      return i;
+    }
+    // Slide n is at #n, the title at #0, so that a reload keeps the place.
+    function show(i, behavior) {
+      const hrs = slides();
+      i = Math.min(Math.max(i, -1), hrs.length - 1);
+      if (i < 0) window.scrollTo({ top: 0, behavior });
+      else hrs[i].scrollIntoView({ behavior });
+      history.replaceState(null, "", "#" + (i + 1));
+    }
+    function go(step) { show(current() + step, "smooth"); }
+    window.addEventListener("load", () => show(parseInt(location.hash.slice(1) || "0") - 1, "instant"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+    });
+  </script>
+$for(header-includes)$
+  $header-includes$
+$endfor$
+</head>
+<body>
+$if(title)$
+<header id="title-block-header">
+<h1 class="title">$title$</h1>
+$if(subtitle)$
+<p class="subtitle">$subtitle$</p>
+$endif$
+$for(author)$
+<p class="author">$author$</p>
+$endfor$
+</header>
+$endif$
+$body$
+</body>
+</html>

@@ -1,0 +1,26 @@
+/.perf/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.kubeconfig
+.scale/
+apps/archive/deploy/build/
+apps/archive/data/
+.DS_Store
+**/testdata/rapid/
+# Binaries that go build leaves at the root.
+/archive
+/gsm8k
+/hello
+/queens
+/swarm
+/worker
+/temp_*
+*.test
+*.prof
+*.tfplan
+crash*.log
+override.tf
+*_override.tf
+.terraformrc

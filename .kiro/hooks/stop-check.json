@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "stop-check",
+      "description": "When the agent stops, run make check. If it fails, the hook exits 1, and the agent continues with the failure as its reason. Kiro has no limit on this, so disable the hook to stop on a red tree on purpose.",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "make -sk check 1>&2 || exit 1"
+      },
+      "timeout": 300
+    }
+  ]
+}

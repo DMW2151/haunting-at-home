@@ -1,0 +1,36 @@
+version: "2"
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - errorlint
+    - gocritic
+    - intrange
+    - misspell
+    - modernize
+    - nilerr
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - wastedassign
+  settings:
+    errcheck:
+      # Closing what was only read, or a client session or connection the
+      # server may have closed already, and removing a temporary file: a
+      # failure leaves nothing to act on.
+      exclude-functions:
+        - (io.Closer).Close
+        - (net.Conn).Close
+        - (*github.com/dmw2151/haunting-at-home/client.Space).Close
+        - (*github.com/modelcontextprotocol/go-sdk/mcp.ClientSession).Close
+        - os.Remove
+formatters:
+  enable:
+    - gofmt
+    - goimports
+    # Splits a line over 100 columns: a call or a literal that does not fit
+    # gets one element per line, which gofmt then aligns.
+    - golines
+  settings:
+    golines:
+      max-len: 100

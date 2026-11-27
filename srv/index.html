@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel: TupleSpace</title>
+<style>
+  :root {
+    /* The talk's colors: ink, greys, Kiro's purple and its light fill. Red
+       marks only a lease that lapsed or was given up. */
+    --ink: #1a1a1a; --rule: #1a1a1a; --faint: #e6e6e6; --grey: #aaaaaa; --muted: #606060;
+    --kiro: #790ECB; --kiro-light: #F3EAFD; --red: #a40000;
+  }
+  html {
+    color: var(--ink);
+    background-color: #FAFAFA; /* As in the talk. */
+    font-size: 20px;
+    line-height: 1.2;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-width: 800px;
+    max-width: 960px;
+    margin: 0 5rem 0 100px;
+    padding: 50px 0;
+    font-family: math;
+    hyphens: auto;
+    overflow-wrap: break-word;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+  h1 { font-size: 1.8em; margin: 0 0 1.5rem; }
+  h2 { font-size: 1.5em; margin: 0 0 0.5em; }
+  hr { margin: 1.5rem 0; border: none; border-top: 1px solid #e0e0e0; }
+  a { color: var(--kiro); }
+  p { margin: 1em 0; max-width: 800px; }
+  code, .mono, .task, td.tuple {
+    font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+    font-size: 14px;
+    hyphens: manual;
+  }
+  table {
+    margin: 1em 0;
+    border-collapse: collapse;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: 16px;
+  }
+  thead th {
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--kiro);
+    padding: 0.25em 0.5em;
+    text-align: left;
+  }
+  tbody { border-bottom: 1px solid var(--rule); }
+  td { padding: 0.125em 0.5em 0.25em; vertical-align: top; }
+  td.tuple { font-size: 13px; white-space: nowrap; }
+  .log { max-width: 960px; height: 420px; overflow: auto; margin: 1em 0; }
+  .log table { margin: 0; }
+  .log thead th { position: sticky; top: 0; background: #FAFAFA; }
+  .legend { margin: 0; font-size: 16px; color: var(--muted); }
+  .legend .task { display: inline-block; width: 1.6em; height: 0.9em; padding: 0;
+                  vertical-align: middle; margin: 0 0.2em 0 0.8em; }
+  .legend .task:first-child { margin-left: 0; }
+  .legend .vote { margin-left: 0.8em; }
+
+  .tasks {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-auto-rows: 72px;
+    gap: 6px;
+    max-width: 800px;
+    height: calc(4 * 72px + 3 * 6px);
+    overflow-y: auto;
+    margin: 0.75em 0 1em;
+  }
+  .tasks:empty::before { content: "No tasks yet"; color: var(--muted); font-size: 16px; }
+  .none { color: var(--muted); }
+  .task {
+    position: relative;
+    overflow: hidden;
+    padding: 3px 5px;
+    border: 1px solid var(--faint);
+    background: #fff;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .task .id { color: var(--grey); }
+  .task .open { color: var(--kiro); }
+  .task.assigned { border: 1px dashed var(--kiro); }
+  .task.working { border-color: var(--kiro); box-shadow: inset 3px 0 0 var(--kiro); }
+  .task.decided { background: var(--kiro-light); }
+  .task.lapsed { border-color: var(--red); animation: lapse 4s ease-out; }
+  .task .note { color: var(--red); font-style: italic; }
+  @keyframes lapse {
+    0% { background: var(--red); color: #fff; }
+    25% { background: #ffe3e3; }
+    100% { background: #fff; }
+  }
+  .vote { display: inline-block; margin: 1px 2px 0 0; padding: 0 3px; border: 1px solid; }
+  .vote.agree { color: var(--kiro); }
+  .vote.split { color: var(--muted); border-style: dashed; }
+
+  .state-working, .state-assigned { color: var(--kiro); }
+  .state-assigned { font-style: italic; }
+  .state-lapsed, .state-withdrawn, .state-released { color: var(--red); }
+  .state-stopped { color: var(--grey); }
+  .op-out { color: var(--kiro); }
+  .op-in { color: var(--muted); }
+  .op-take { color: var(--kiro); }
+  .op-renew { color: var(--grey); }
+  .op-release { color: var(--red); }
+  .op-expire { color: var(--red); font-weight: bold; }
+  .s { color: var(--kiro); }
+  .n { color: var(--ink); }
+  .tag { font-weight: bold; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Admin Panel: TupleSpace</h1>
+</header>
+<section>
+  <h2 id="job-name">Job</h2>
+  <p class="legend"><span class="task"></span>waiting <span class="task assigned"></span>assigned
+    <span class="task working"></span>working <span class="task lapsed" style="animation:none"></span>lapsed
+    <span class="vote agree">majority</span> <span class="vote split">split</span></p>
+  <div id="grid" class="tasks"></div>
+  <hr>
+  <h2>Workers</h2>
+  <table><thead><tr><th></th><th>Worker</th><th>State</th><th>Task</th><th>Answers</th><th>Last heard</th></tr></thead>
+    <tbody id="workers"></tbody></table>
+</section>
+<hr>
+<h2>Changes</h2>
+<div class="log"><table>
+  <thead><tr><th>Time</th><th>Op</th><th>Tuple</th></tr></thead>
+  <tbody id="log"><tr><td colspan="3" class="none">No changes yet</td></tr></tbody>
+</table></div>
+<script>
+"use strict";
+
+// The state, rebuilt from the space's changes as they arrive.
+let current = null;        // the newest job: {name, tasks, workers, done, ...}
+const retired = new Set(); // the jobs that a newer job replaced
+const pending = [];        // changes not yet in the log, oldest first
+let seq = 0, last = 0;
+// The page's token, if its address has one, so that the view shows what it may read.
+const token = new URLSearchParams(location.search).has("token")
+  ? "&token=" + encodeURIComponent(new URLSearchParams(location.search).get("token")) : "";
+
+// The page follows one job, the newest. A new job replaces the one before
+// it, and job returns null for a job that was replaced, so a late change to
+// it is ignored. A finished job stays until the next one starts.
+function job(name) {
+  if (retired.has(name)) return null;
+  if (current?.name !== name) {
+    if (current) retired.add(current.name);
+    forget();
+    current = {name, tasks: new Map(), workers: new Map(), done: false};
+  }
+  return current;
+}
+
+// forget drops the job the page follows and clears its grid.
+function forget() {
+  current = null;
+  document.getElementById("grid").replaceChildren();
+}
+
+// The page keeps the 1000 tasks of its job that changed last, so that a
+// job of millions of tasks stays light. A job counts its tasks and answers
+// itself, beyond those it keeps.
+const KEEP = 1000;
+function task(j, id) {
+  const t = j.tasks.get(id) || {id, input: undefined, open: new Map(), votes: [], lapsed: 0, el: null};
+  j.tasks.delete(id); // Move it to the back, because the front changed longest ago.
+  j.tasks.set(id, t);
+  if (j.tasks.size > KEEP) {
+    const [oldest, gone] = j.tasks.entries().next().value;
+    gone.el?.remove();
+    j.tasks.delete(oldest);
+  }
+  return t;
+}
+function worker(j, name) {
+  if (!j.workers.has(name)) {
+    j.workers.set(name, {name, label: "w" + (j.workers.size + 1), state: "joined", task: null, answers: 0, seen: 0});
+  }
+  return j.workers.get(name);
+}
+
+// apply follows the tuples of QUORUM.
+//   ("task", job, id, input)  ("worker", job, name)  ("assign", job, id, worker)
+//   ("answer", job, id, worker, output)  ("assign", job, -1, worker), the pill  ("done", job)
+const fields = {task: 3, worker: 2, answer: 4, done: 1, assign: 3};
+function apply(c) {
+  pending.push(c);
+  const [tag, ...f] = c.tuple;
+  if (fields[tag] !== f.length) return;
+  const j = job(f[0]);
+  if (!j) return;
+  if (tag === "task" && c.op === "out") {
+    task(j, f[1]).input = f[2];
+  } else if (tag === "worker" && c.op === "out") {
+    worker(j, f[1]).seen = c.at;
+  } else if (tag === "answer" && c.op === "out") {
+    const w = worker(j, f[2]), t = task(j, f[1]);
+    t.votes.push({worker: w, out: f[3]});
+    w.answers++;
+    w.seen = c.at;
+  } else if (tag === "done" && c.op === "out") {
+    j.done = true;
+  } else if (tag === "assign") {
+    assign(c, j, f[1], f[2]);
+  }
+}
+
+function assign(c, j, id, name) {
+  const w = worker(j, name), was = w.state;
+  change(c, j, id, w);
+  if (w.state !== was) w.since = c.at;
+}
+
+function change(c, j, id, w) {
+  if (id === -1) {
+    if (c.op === "take") { w.state = "stopped"; w.task = null; }
+    return;
+  }
+  const t = task(j, id);
+  switch (c.op) {
+    case "out": t.open.set(w, "assigned"); w.state = "assigned"; w.task = id; break;
+    case "take": t.open.set(w, "working"); w.state = "working"; w.task = id; w.seen = c.at; break;
+    case "renew": w.seen = c.at; break;
+    case "finish": t.open.delete(w); w.state = "idle"; w.task = null; break;
+    case "release": t.open.set(w, "assigned"); w.state = "released"; w.task = null; break;
+    case "expire": t.open.set(w, "assigned"); t.lapsed = c.at; t.lapsedBy = w; w.state = "lapsed"; break;
+    case "in": // The coordinator withdrew it because its worker had gone quiet.
+      t.open.delete(w);
+      if (w.task === id) { w.state = "withdrawn"; w.task = null; }
+      break;
+  }
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[ch]);
+const clip = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+function value(v) {
+  if (typeof v === "string") return `<span class="s">"${esc(clip(v, 48))}"</span>`;
+  if (typeof v === "number") return `<span class="n">${v}</span>`;
+  return esc(clip(JSON.stringify(v), 48));
+}
+const tuple = (t, redacted) => `(<span class="tag">"${esc(t[0])}"</span>` +
+  `${t.slice(1).map(v => ", " + value(v)).join("")}${redacted ? ", …" : ""})`;
+const clock = ms => new Date(ms).toLocaleTimeString([], {hour12: false});
+const ago = ms => ms ? Math.max(0, Math.round((Date.now() - ms) / 1000)) + "s ago" : "";
+const gone = new Set(["stopped", "released", "withdrawn"]);
+
+// votes draws a task's answers, in purple where a strict majority agrees so far.
+function votes(t) {
+  const counts = new Map();
+  for (const v of t.votes) {
+    const k = JSON.stringify(v.out);
+    counts.set(k, (counts.get(k) || 0) + 1);
+  }
+  return t.votes.map(v => {
+    const k = JSON.stringify(v.out), agree = 2 * counts.get(k) > t.votes.length;
+    return `<span class="vote ${agree ? "agree" : "split"}" title="${esc(v.worker.name)}">${esc(clip(k.replace(/^"|"$/g, ""), 7))}</span>`;
+  }).join("");
+}
+
+function renderTask(j, t) {
+  const open = [...t.open], lapsed = Date.now() - t.lapsed < 20000;
+  const cls = ["task",
+    open.some(([, s]) => s === "working") ? "working" : open.length ? "assigned" : "",
+    j.done ? "decided" : "", lapsed ? "lapsed" : ""].join(" ");
+  if (!t.el) {
+    t.el = document.createElement("div");
+    t.el.title = t.input === undefined ? "" : clip(typeof t.input === "string" ? t.input : JSON.stringify(t.input), 400);
+  }
+  if (t.el.className !== cls) t.el.className = cls;
+  const who = open.map(([w, s]) => s === "working" ? `<b>${w.label}</b>` : w.label).join(" ");
+  const html = `<span class="id">#${t.id}</span> <span class="open">${who}</span>` +
+    (lapsed ? `<div class="note">${t.lapsedBy.label}'s lease lapsed</div>` : "") + `<div>${votes(t)}</div>`;
+  if (t.html !== html) { t.el.innerHTML = html; t.html = html; }
+  return t.el;
+}
+
+// The grid follows the oldest open task, unless someone scrolled it lately.
+let touched = 0;
+for (const e of ["wheel", "pointerdown", "keydown"]) {
+  document.getElementById("grid").addEventListener(e, () => { touched = Date.now(); });
+}
+
+// renderJob draws the job the page follows, or an empty panel before the
+// first job.
+function renderJob(j) {
+  document.getElementById("job-name").textContent = j ? "Job: " + j.name : "Job";
+  if (!j) {
+    document.getElementById("workers").innerHTML =
+      `<tr><td></td><td colspan="5" class="none">No workers yet</td></tr>`;
+    return;
+  }
+  const tasks = [...j.tasks.values()].sort((a, b) => a.id - b.id);
+  const workers = [...j.workers.values()];
+  const grid = document.getElementById("grid");
+  tasks.forEach((t, i) => {
+    const el = renderTask(j, t);
+    if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
+  });
+  const first = tasks.find(t => t.open.size);
+  if (first && !(Date.now() - touched < 5000)) {
+    const top = first.el.offsetTop;
+    if (top < grid.scrollTop || top + first.el.offsetHeight > grid.scrollTop + grid.clientHeight) {
+      grid.scrollTop = Math.max(0, top - 84); // A row of answered tasks above it.
+    }
+  }
+  // A worker let go (stopped, released or withdrawn) leaves the table after
+  // 30s. A worker not heard from in 5m leaves it too, even if the coordinator
+  // keeps assigning it work.
+  const shown = workers.filter(w => !(gone.has(w.state) && Date.now() - w.since > 30000) &&
+    !(w.seen && Date.now() - w.seen > 300000));
+  document.getElementById("workers").innerHTML = shown.map(w => `<tr>
+    <td class="mono">${w.label}</td><td><code>${esc(w.name)}</code></td>
+    <td class="state-${w.state}">${w.state}</td><td>${w.task ?? ""}</td><td>${w.answers}</td>
+    <td>${w.state === "stopped" ? "" : ago(w.seen)}</td></tr>`).join("") ||
+    `<tr><td></td><td colspan="5" class="none">No workers yet</td></tr>`;
+}
+
+function render() {
+  renderJob(current);
+  logChanges();
+}
+
+// logChanges puts the new changes at the top of the log and keeps 1000
+// rows. It keeps the reader's place if they have scrolled down.
+function logChanges() {
+  if (!pending.length) return;
+  const log = document.getElementById("log"), box = log.closest(".log");
+  const height = box.scrollHeight, at = box.scrollTop;
+  if (log.rows[0]?.cells.length === 1) log.deleteRow(0); // The "no changes yet" row.
+  log.insertAdjacentHTML("afterbegin", pending.splice(0).slice(-KEEP).reverse().map(c => `<tr>
+    <td>${clock(c.at)}</td><td class="op-${c.op}">${c.op}</td><td class="tuple">${tuple(c.tuple, c.redacted)}</td></tr>`).join(""));
+  while (log.rows.length > KEEP) log.deleteRow(-1);
+  if (at > 0) box.scrollTop = at + box.scrollHeight - height;
+}
+
+async function poll() {
+  try {
+    for (;;) {
+      // First the last 1000 changes, then all after the last seen.
+      const r = await fetch((seq ? "changes?after=" + seq : "changes?tail=" + KEEP) + token);
+      if (!r.ok) throw new Error(r.statusText);
+      const cs = await r.json();
+      cs.forEach(apply);
+      if (cs.length) seq = cs[cs.length - 1].seq;
+      if (cs.length < 5000) break;
+    }
+  } catch (e) {
+    // The space is away. The page tries again on the next poll.
+  }
+  if (Date.now() - last > 250) { render(); last = Date.now(); }
+  setTimeout(poll, 300);
+}
+poll();
+</script>
+</body>
+</html>

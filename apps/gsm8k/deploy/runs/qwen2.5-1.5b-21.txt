@@ -1,0 +1,5 @@
+serving the space at http://[::]:7777/mcp, and its view at http://[::]:7777/
+GSM8K: 200 problems, qwen2.5:1.5b at temperature 0.7, QUORUM(2, 1), 0 local workers
+QUORUM(2, 1): 134 of 200 right (67%); decided by the first 2: 113
+first answer alone: 122 of 200 right (61%)
+3m10s wall

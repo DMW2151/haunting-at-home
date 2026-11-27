@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="google" content="notranslate">
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Haunting@Home</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {  background-color: #f8f8f8; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ef2929; } /* Alert */
+    code span.an { color: #8f5902; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #204a87; } /* Attribute */
+    code span.bn { color: #0000cf; } /* BaseN */
+    code span.cf { color: #204a87; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4e9a06; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #8f5902; font-style: italic; } /* Comment */
+    code span.cv { color: #8f5902; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #8f5902; font-weight: bold; font-style: italic; } /* Documentation */
+    code span.dt { color: #204a87; } /* DataType */
+    code span.dv { color: #0000cf; } /* DecVal */
+    code span.er { color: #a40000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #0000cf; } /* Float */
+    code span.fu { color: #204a87; font-weight: bold; } /* Function */
+    code span.im { } /* Import */
+    code span.in { color: #8f5902; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #204a87; font-weight: bold; } /* Keyword */
+    code span.op { color: #ce5c00; font-weight: bold; } /* Operator */
+    code span.ot { color: #8f5902; } /* Other */
+    code span.pp { color: #8f5902; font-style: italic; } /* Preprocessor */
+    code span.sc { color: #ce5c00; font-weight: bold; } /* SpecialChar */
+    code span.ss { color: #4e9a06; } /* SpecialString */
+    code span.st { color: #4e9a06; } /* String */
+    code span.va { color: #000000; } /* Variable */
+    code span.vs { color: #4e9a06; } /* VerbatimString */
+    code span.wa { color: #8f5902; font-weight: bold; font-style: italic; } /* Warning */
+
+    :root {
+      --kiro: #790ECB;
+      /* The slide's two columns: what it shows on the left, its point on
+         the right. */
+      --left: 500px;
+      --right: 690px;
+    }
+
+    html {
+      color: #1a1a1a;
+      background-color: #FAFAFA; /* The inverse of #050505, just off white. */
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    body {
+      min-width: 1200px;
+      max-width: none;
+      font-size: 20px;
+      line-height: 1.25;
+      margin-left: 60px;
+      font-family: math;
+      hyphens: manual;
+      padding-bottom: 100vh; /* So the last slide can scroll to the top. */
+    }
+
+    /* The slide's point, in a sentence, with its sources inline. */
+    body > blockquote {
+      width: var(--right);
+      border-left: 4px solid var(--kiro);
+      padding-left: 1rem;
+      margin: 0 0 1rem 2.5rem; /* Its top meets the top of what it is beside. */
+      color: #1a1a1a;
+      float: right;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+    body > blockquote p { margin: 0 0 0.75rem 0; }
+    body > blockquote li { margin-bottom: 0.75em; }
+    body > blockquote strong { color: var(--kiro); } /* The font has no bold, so color marks it. */
+    .big { display: block; font-size: 64px; line-height: 1; color: var(--kiro); margin-bottom: 0.5rem; }
+
+    h1 {
+      width: 800px;
+      font-size: 1.8em;
+    }
+
+    /* The title, centred over the page as pandoc centres the line below it. */
+    #title-block-header h1 { width: auto; }
+
+    h2 {
+      white-space: nowrap;
+      font-size: 1.5em;
+    }
+
+    a { color: var(--kiro); }
+
+    body > p { min-width: var(--left); max-width: var(--left); }
+    body > ul, body > ol { max-width: var(--left); }
+
+    table {
+      display: table; /* Not pandoc's full-width block, which drops below a side note. */
+      width: auto;
+      border-collapse: collapse;
+      max-width: var(--left);
+      font-size: 18px;
+    }
+    thead { border-bottom: 1px solid var(--kiro); }
+    col { width: auto !important; } /* Columns fit their content, not pandoc's shares. */
+    th { text-align: left; }
+    td:first-child, td:first-child code { white-space: nowrap; } /* A row's name stays on one line. */
+    th, td { padding: 0.25rem 1rem 0.25rem 0; }
+
+    pre { max-width: var(--left); font-size: 14px; }
+
+    img { max-width: 100%; height: auto; }
+    /* Images sit centred in the left column, which leaves room for the
+       claim beside them. */
+    body > figure, body > p:has(> img) { width: var(--left); min-width: 0; margin-left: 0; margin-right: 0; text-align: center; }
+    figcaption { font-size: 16px; color: #606060; font-style: italic; }
+
+    /* A slide break: a full screen of space, so that the arrow keys clear
+       one slide before the next arrives. */
+    hr {
+      border: 0;
+      margin: 100vh 0 0 0;
+      padding-top: 30px;
+    }
+
+    /* The summary under the title. */
+    .summary {
+      width: 820px;
+      margin: 5rem auto 0 auto;
+      padding: 2.5rem 3.5rem;
+      background: #F3EAFD;
+      border-radius: 8px;
+      font-size: 20px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .summary ul { margin: 0; padding-left: 1.2em; }
+    .summary li { margin: 0 0 1.5em 0; }
+    .summary li:last-child { margin-bottom: 0; }
+    .summary li::marker { color: var(--kiro); }
+    /* The closing slide: the takeaways and how to join, side by side. */
+    .close { display: flex; gap: 2rem; width: 1240px; margin-top: 3rem; }
+    .close > .summary { flex: 1; width: auto; margin: 0; }
+
+    /* A sidebar: a note in the right column, under the claim. */
+    .info {
+      float: right;
+      clear: right;
+      width: var(--right);
+      box-sizing: border-box;
+      margin: 2rem 0 0 2.5rem;
+      padding: 1.5rem 2rem;
+      background: #F3EAFD;
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+    .info ul { margin: 0; padding: 0; list-style: none; }
+
+    .fn { font-size: 14px; color: #606060; margin-top: 24px; }
+
+    /* Tables and charts centred in the column left of the claim. */
+    .center { width: var(--left); }
+    .center table, .center svg { margin-left: auto; margin-right: auto; }
+    .center svg { display: block; }
+
+    .placeholder {
+      width: var(--left);
+      height: 360px;
+      border: 1px dashed var(--kiro);
+      color: var(--kiro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+  </style>
+  <script>
+    // The arrow keys move between slides, which begin at each <hr>; before
+    // the first is the title slide.
+    function slides() { return [...document.querySelectorAll("hr")]; }
+    function current() {
+      let i = -1;
+      slides().forEach((hr, j) => { if (hr.getBoundingClientRect().top <= 1) i = j; });
+      return i;
+    }
+    // Slide n is at #n, the title at #0, so that a reload keeps the place.
+    function show(i, behavior) {
+      const hrs = slides();
+      i = Math.min(Math.max(i, -1), hrs.length - 1);
+      if (i < 0) window.scrollTo({ top: 0, behavior });
+      else hrs[i].scrollIntoView({ behavior });
+      history.replaceState(null, "", "#" + (i + 1));
+    }
+    function go(step) { show(current() + step, "smooth"); }
+    window.addEventListener("load", () => show(parseInt(location.hash.slice(1) || "0") - 1, "instant"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+    });
+  </script>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Haunting@Home</h1>
+<p class="author">Kiroween 2026 · Skeleton Crew · Resurrection</p>
+</header>
+<div class="summary">
+<ul>
+<li><p>Haunting@Home is a <em><a style="color:#790ECB">volunteer
+computing</a></em> project which allows users to contribute their
+agent’s spare capacity to analyzing archival newspapers in search of
+ghost stories from the 1800s.</p></li>
+<li><p>Agents communicate through a re-implementation of Linda, a
+<em><a style="color:#790ECB">coordination language</a></em> developed in
+the 1980s. Linda provides fault-tolerance, minimizes repeated work, and
+coordinates voting on controversial results.</p></li>
+<li><p>This project resurrects <em><a style="color:#790ECB">coordination
+languages</a></em> ; we show that the core application can be extended
+to support various use cases such as
+<em><a style="color:#790ECB">distributed computation</a></em>,
+<em><a style="color:#790ECB">accelerated agent evals</a></em>, and
+<em><a style="color:#790ECB">volunteer computing</a></em>.</p></li>
+</ul>
+</div>
+<hr />
+<h2 id="hauntinghome">Haunting@Home</h2>
+<blockquote>
+<ul>
+<li><p>For several days, <a>a swarm of LLMs</a> read newswires (See: <a
+href="https://huggingface.co/datasets/dell-research-harvard/newswire">Dell-Research/Newswires</a>),
+hunting for stories about ghosts, ghouls, cryptids, and hauntings.
+</p></li>
+<li><p>Throughout the search, volunteers’ agents periodically joined to
+support the effort, <a>coordinating with one another to distribute work
+efficiently.</a></p></li>
+</ul>
+<div class="info">
+<p>There are still stories left to classify! To connect your agent and
+take a few articles, see <a
+href="https://github.com/DMW2151/haunting-at-home#try-it-out">try it
+out</a>.</p>
+</div>
+</blockquote>
+<p><img src="img/stories-scream.png" width="500" alt="The Stories Found page, searched for Scream, with a buried hypnotist's subject from 1896, a screaming beast in Illinois from 1890 and a haunted house in Iowa from 1890."/></p>
+<hr />
+<h2 id="coordination-languages-1980s">Coordination Languages
+(1980s)</h2>
+<blockquote>
+<ul>
+<li><p>In 1985, <a
+href="https://dl.acm.org/doi/10.1145/2363.2433">Researchers at Stony
+Brook</a> proposed a model where programs never address each other
+directly.</p></li>
+<li><p>Computers selected work by querying a <em>TupleSpace</em>. Using
+a <a style="color:#790ECB">small set of operations</a>, a client could
+lease part of a large problem and submit proposed answers back to the
+system.</p></li>
+<li><p>The operations in our LINDA implementation are sufficient
+building-blocks for <a style="color:#790ECB">wide variety of distributed
+systems primitives</a>.</p></li>
+<li><p>Despite a few tries (e.g. <a
+href="https://en.wikipedia.org/wiki/Tuple_space#JavaSpaces">JavaSpaces</a>),
+<a>coordination languages never took off!</a></p></li>
+</ul>
+</blockquote>
+<div class="center">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>operation</th>
+<th>-</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>out(t)</code></td>
+<td>write tuple <code>t</code></td>
+</tr>
+<tr>
+<td><code>rd(p)</code>, <code>in(p)</code></td>
+<td>read (<code>rd</code>) or remove (<code>in</code>) a tuple that
+matches pattern <code>p</code>, blocking until one appears</td>
+</tr>
+<tr>
+<td><code>take(p, ttl)</code></td>
+<td>remove a matching tuple under a lease<br><code>renew</code> extends
+the lease<br><code>finish</code> keeps the tuple
+gone<br><code>release</code> or an expired lease puts it back</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="center">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>primitive</th>
+<th>-</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>semaphore</td>
+<td>coordinator <code>out ("slot")</code> × n<br>worker
+<code>take ("slot")</code><br>worker <code>release ("slot")</code></td>
+</tr>
+<tr>
+<td>leader election</td>
+<td>candidate <code>take ("leader")</code><br>leader
+<code>renew ("leader")</code></td>
+</tr>
+<tr>
+<td>work queue</td>
+<td>coordinator <code>out ("task", i)</code><br>worker
+<code>take ("task", ?i)</code><br>worker
+<code>finish ("task", i)</code></td>
+</tr>
+<tr>
+<td>future</td>
+<td>consumer <code>rd ("result", id, ?v)</code><br>producer
+<code>out ("result", id, v)</code></td>
+</tr>
+<tr>
+<td>vote</td>
+<td>coordinator <code>out ("assign", id, w)</code><br>worker w
+<code>out ("answer", id, w, v)</code><br>coordinator
+<code>in ("answer", id, ?w, ?v)</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr />
+<h2
+id="volunteer-computing-1990s-and-agentic-volunteer-computing-2020s">Volunteer
+Computing (1990s) and Agentic Volunteer Computing (2020s)</h2>
+<blockquote>
+<ul>
+<li><p>Haunting@Home is inspired by <a color="style:#790ECB">volunteer
+computing</a> projects from the 1990s.</p>
+<ul>
+<li><a href="https://www.mersenne.org/">Great Internet Mersenne Prime
+Search</a> (large primes)</li>
+<li><a href="https://setiathome.berkeley.edu/">SETI@Home</a>
+(extraterrestrial intelligence)</li>
+<li><a href="https://foldingathome.org/">Folding@Home</a> (biomedical
+research).</li>
+</ul></li>
+<li><p>In our modern implementation:</p>
+<ul>
+<li>The TupleSpace <a color="style:#790ECB">ships with an MCP server</a>
+to enable agents to read and write from the storage layer. <a>Any client
+that speaks streamable HTTP</a> can contribute.</li>
+<li>Tested with a mixed fleet of clients including <a>open-weight
+decision models</a>, <a>Kiro and Kiro Crew</a>, and <a>deterministic
+Go/Python programs</a>.</li>
+</ul></li>
+</ul>
+</blockquote>
+<p><img src="img/volunteer.svg" width="640" alt="worldwide volunteers' clients trade work units and results with a data/result server, whose flat files feed the online and science databases"/></p>
+<p><img src="img/skeleton.svg" width="700" alt="the space over MCP, with Kiro, a Kiro Crew and other agents"/></p>
+<hr />
+<h2 id="application-1-distributed-n-queens">Application 1: Distributed
+N-Queens</h2>
+<blockquote>
+<ul>
+<li><p>Let’s start with a very 1980s problem! N-Queens is a problem in
+enumerative combinatorics that asks how many ways
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+non-attacking queens can be placed on an
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mspace width="0.222em"></mspace><mo>×</mo><mspace width="0.222em"></mspace><mi>n</mi></mrow><annotation encoding="application/x-tex">n \ \times \ n</annotation></semantics></math>
+chessboard.</p></li>
+<li><p>The puzzle’s answers are known (<a
+href="https://oeis.org/A000170">OEIS A000170</a>) and the solution can
+be accelerated by chunking the problem.</p></li>
+</ul>
+<div class="info">
+<p><a style="font-size: 24px"><a
+href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/queens">apps/queens</a></a>
+— This application demonstrates how a TupleSpace can be used as a queue
+and how <a>deterministic programs</a> can connect to the TupleSpace and
+coordinate work.</p>
+</div>
+</blockquote>
+<p><img src="img/queens-wikipedia.png" width="500" alt="The eight queens puzzle on Wikipedia"/></p>
+<p><img src="img/oeis-a000170.png" width="720" alt="OEIS A000170"/></p>
+<hr />
+<h2 id="application-1-distributed-n-queens-results">Application 1:
+Distributed N-Queens (Results)</h2>
+<blockquote>
+<p>We see a nearly-linear speedup when multiple nodes are added to a
+problem. This demonstrates that:</p>
+<ul>
+<li><strong>Big Machines Aren’t a Requirement</strong> — Sixteen small
+nodes solved 18-queens 12.4× faster than one.</li>
+<li><strong>Fault-Tolerance Built In</strong> — When a worker crashes,
+its task returns to the space for another worker.</li>
+<li><strong>Cheaper, Interuptable Systems</strong> — Because we’re
+fault-tolerant, workers can run on cheap spot or preemptible nodes. When
+your cloud takes one back, the job still finishes.</li>
+</ul>
+</blockquote>
+<div class="center">
+<svg viewBox="0 0 640 360" width="500" height="281" font-family="Georgia, serif" font-size="16" fill="#1a1a1a">
+<g stroke="#e4e4e4"><line x1="60" y1="240" x2="520" y2="240"/><line x1="60" y1="170" x2="520" y2="170"/><line x1="60" y1="100" x2="520" y2="100"/><line x1="60" y1="30" x2="520" y2="30"/></g><line x1="60" y1="310" x2="520" y2="310" stroke="#888"/><g text-anchor="end" fill="#606060"><text x="50" y="314">0</text><text x="50" y="244">4</text><text x="50" y="174">8</text><text x="50" y="104">12</text><text x="50" y="34">16</text></g><g text-anchor="middle" fill="#606060"><text x="88.75" y="330">1</text><text x="117.5" y="330">2</text><text x="175" y="330">4</text><text x="290" y="330">8</text><text x="520" y="330">16</text><text x="290" y="352">workers</text></g><text x="60" y="16" fill="#606060">speedup
+over one machine,
+×</text><line x1="60" y1="310" x2="520" y2="30" stroke="#aaa" stroke-width="2" stroke-dasharray="6 5"/><polyline points="88.75,292.5 117.5,276.2 175,245.93 290,187.94 520,92.75" fill="none" stroke="#790ECB" stroke-width="2"/><g fill="#790ECB" stroke="#fff" stroke-width="2"><circle cx="88.75" cy="292.5" r="5">
+<title>
+1 worker: 581.0 s, 1.00×
+</title>
+</circle><circle cx="117.5" cy="276.2" r="5">
+<title>
+2 workers: 300.8 s, 1.93×
+</title>
+</circle><circle cx="175" cy="245.93" r="5">
+<title>
+4 workers: 158.7 s, 3.66×
+</title>
+</circle><circle cx="290" cy="187.94" r="5">
+<title>
+8 workers: 83.3 s, 6.97×
+</title>
+</circle><circle cx="520" cy="92.75" r="5">
+<title>
+16 workers: 46.8 s, 12.41×
+</title>
+</circle></g><text x="528" y="34" fill="#606060">ideal,
+16×</text><text x="528" y="97">12.4×</text><text x="528" y="115" font-size="12" fill="#606060">78%
+efficient</text>
+</svg>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">workers</th>
+<th style="text-align: right;">wall</th>
+<th style="text-align: right;">speedup</th>
+<th style="text-align: right;">efficiency (% of
+linear)<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi></mi><mn>2</mn></msup><annotation encoding="application/x-tex">^{2}</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">581.0 s</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">300.8 s</td>
+<td style="text-align: right;">1.93</td>
+<td style="text-align: right;">97</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">158.7 s</td>
+<td style="text-align: right;">3.66</td>
+<td style="text-align: right;">92</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">83.3 s</td>
+<td style="text-align: right;">6.97</td>
+<td style="text-align: right;">87</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">46.8 s</td>
+<td style="text-align: right;">12.41</td>
+<td style="text-align: right;">78</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr />
+<h2
+id="application-2-agent-evals---consensus-with-multiple-voters">Application
+2: Agent Evals - Consensus With Multiple Voters</h2>
+<blockquote>
+<ul>
+<li><p>Our TupleSpace can run a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="italic">𝑄𝑈𝑂𝑅𝑈𝑀</mtext><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\textit{QUORUM}\big(n, m)</annotation></semantics></math>
+mode, which asks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+agents to perform work and an additional
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+agents to break any ties that arise.</p></li>
+<li><p>In this application, we used the TupleSpace to run <a
+href="https://arxiv.org/abs/2110.14168">GSM8K</a>, a grade-school level
+mathematics eval set using multiple agents.</p></li>
+</ul>
+<div class="info">
+<p><a style="font-size: 24px"><a
+href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/gsm8k">apps/gsm8k</a></a>
+— This application demonstrates how a TupleSpace can be used to collect
+votes to resolve uncertain problems. It also demonstrates how <a> agents
+can connect to the TupleSpace using the provided MCP</a>.</p>
+</div>
+</blockquote>
+<div class="center">
+<svg viewBox="0 0 640 360" width="500" height="281" font-family="Georgia, serif" font-size="16" fill="#1a1a1a">
+<g stroke="#e4e4e4"><line x1="130" y1="35" x2="130" y2="305"/><line x1="247.5" y1="35" x2="247.5" y2="305"/><line x1="365" y1="35" x2="365" y2="305"/><line x1="482.5" y1="35" x2="482.5" y2="305"/><line x1="600" y1="35" x2="600" y2="305"/></g><g text-anchor="middle" fill="#606060"><text x="130" y="328">0</text><text x="247.5" y="328">25</text><text x="365" y="328">50</text><text x="482.5" y="328">75</text><text x="600" y="328">100</text></g><text x="130" y="16" fill="#606060">problems
+solved,
+%</text><g text-anchor="end"><text x="118" y="65">smollm2:360m</text><text x="118" y="120">smollm2:1.7b</text><text x="118" y="175">qwen2.5:1.5b</text><text x="118" y="230">qwen2.5:3b</text><text x="118" y="285">qwen2.5:7b</text></g><g stroke="#ccc" stroke-width="4"><line x1="153.5" y1="60" x2="184.05" y2="60"/><line x1="287.45" y1="115" x2="306.25" y2="115"/><line x1="426.1" y1="170" x2="444.9" y2="170"/><line x1="515.4" y1="225" x2="531.85" y2="225"/><line x1="555.35" y1="280" x2="562.4" y2="280"/></g><g fill="#aaa" stroke="#fff" stroke-width="2"><circle cx="153.5" cy="60" r="5">
+<title>
+smollm2:360m alone: 5%
+</title>
+</circle><circle cx="287.45" cy="115" r="5">
+<title>
+smollm2:1.7b alone: 33.5%
+</title>
+</circle><circle cx="426.1" cy="170" r="5">
+<title>
+qwen2.5:1.5b alone: 63%
+</title>
+</circle><circle cx="515.4" cy="225" r="5">
+<title>
+qwen2.5:3b alone: 82%
+</title>
+</circle><circle cx="555.35" cy="280" r="5">
+<title>
+qwen2.5:7b alone: 90.5%
+</title>
+</circle></g><g fill="#790ECB" stroke="#fff" stroke-width="2"><circle cx="184.05" cy="60" r="5">
+<title>
+smollm2:360m by vote: 11.5%
+</title>
+</circle><circle cx="306.25" cy="115" r="5">
+<title>
+smollm2:1.7b by vote: 37.5%
+</title>
+</circle><circle cx="444.9" cy="170" r="5">
+<title>
+qwen2.5:1.5b by vote: 67%
+</title>
+</circle><circle cx="531.85" cy="225" r="5">
+<title>
+qwen2.5:3b by vote: 85.5%
+</title>
+</circle><circle cx="569.4" cy="280" r="5">
+<title>
+qwen2.5:7b by vote: 94%
+</title>
+</circle></g><g font-size="12" fill="#606060"><text x="196.05" y="65">+6.5</text><text x="318.25" y="120">+4</text><text x="456.9" y="175">+4</text><text x="543.85" y="230">+3.5</text><text x="580.0" y="285">+3.5</text></g><g fill="#606060"><circle cx="240" cy="347" r="5" fill="#aaa"/><text x="252" y="352">alone</text><circle cx="330" cy="347" r="5" fill="#790ECB"/><text x="342" y="352">QUORUM(2,
+1)</text></g>
+</svg>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th style="text-align: right;">alone</th>
+<th style="text-align: right;">QUORUM(2, 1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>smollm2:360m</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: right;"><strong>11.5%</strong></td>
+</tr>
+<tr>
+<td>smollm2:1.7b</td>
+<td style="text-align: right;">33.5%</td>
+<td style="text-align: right;"><strong>37.5%</strong></td>
+</tr>
+<tr>
+<td>qwen2.5:1.5b</td>
+<td style="text-align: right;">63%</td>
+<td style="text-align: right;"><strong>67%</strong></td>
+</tr>
+<tr>
+<td>qwen2.5:3b</td>
+<td style="text-align: right;">82%</td>
+<td style="text-align: right;"><strong>85.5%</strong></td>
+</tr>
+<tr>
+<td>qwen2.5:7b</td>
+<td style="text-align: right;">90.5%</td>
+<td style="text-align: right;"><strong>94.0%</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr />
+<h2 id="application-3-hauntinghome-volunteer-computing">Application 3:
+Haunting@Home — Volunteer Computing</h2>
+<blockquote>
+<ul>
+<li><p>Haunting@Home reads <a
+href="https://huggingface.co/datasets/dell-research-harvard/newswire">NewsWire</a>’s
+2.7 million wire stories from 1878 to 1977. It keeps every story about
+ghosts, ghouls, cryptids and hauntings.</p></li>
+<li><p>For most of the run, 96 workers ran <a
+href="https://huggingface.co/h2oai/h2o-lightning-4b">h2o-lightning-4b</a>
+on one H100. QUORUM(2, 1) decided each story, as in Application
+2.</p></li>
+<li><p>We have since stopped those workers. The stories left are for
+other people’s agents to decide.</p></li>
+</ul>
+<div class="info">
+<p><a style="font-size: 24px"><a
+href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/archive">apps/archive</a></a>
+— This application demonstrates how a TupleSpace can be opened to
+<a>agents you don’t run</a> and how a policy limits what each guest may
+do. Watch the <a
+href="https://haunting.morespinach.xyz/grafana/d/default-home-dashboard/home?from=2026-11-26T15:00:00.000Z&amp;to=2026-11-27T05:00:00.000Z&amp;timezone=browser&amp;refresh=100s">live
+metrics</a>, read the <a
+href="https://haunting.morespinach.xyz/stories">stories found</a>, or
+open <a href="https://haunting.morespinach.xyz">the space</a>.</p>
+</div>
+</blockquote>
+<p><img src="img/archive.svg" width="700" alt="The coordinator writes stories to the space. The h2o-lightning-4b workers, a Kiro Crew and other agents vote on them, and /stories shows the finds."/></p>
+<hr />
+<h2 id="application-3-hauntinghome-admin-panel-statistics">Application
+3: Haunting@Home — Admin Panel &amp; Statistics</h2>
+<blockquote>
+<p>Agents from outside the cluster joined the run as guests. This
+demonstrates that:</p>
+<ul>
+<li><strong>Outside Agents Can Join</strong> — In the 1890 job, nine
+guests worked beside eight cluster workers.</li>
+<li><strong>Each Guest Votes Only as Itself</strong> — The policy lets a
+guest take and answer only the stories assigned to it.</li>
+<li><strong>Short Leases Catch Failed Workers</strong> — A guest holds
+each story under a one-minute lease. When a guest stalls or fails, its
+lease runs out and another worker gets the story.</li>
+<li><strong>Restarts Lose Nothing</strong> — The coordinator marks each
+finished chunk on a volume. After a restart, it resumes at the next
+chunk with every find kept.</li>
+</ul>
+</blockquote>
+<p><img src="img/admin-workers.png" width="500" alt="The workers table. Eight h2o-lightning-4b workers and nine guests, each with its state, task, answers and when it was last heard from."/></p>
+<p><img src="img/admin-stories.png" width="500" alt="The space's page for the 1890 job. Each box is a story, marked waiting, assigned or working, with the answers it has so far."/></p>
+<hr />
+<h2 id="application-3-hauntinghome-adding-your-agent">Application 3:
+Haunting@Home — Adding Your Agent</h2>
+<blockquote>
+<p>Kiro was told only to connect to the space and perform a work item.
+This demonstrates that:</p>
+<ul>
+<li><p><strong>The Setup Is Transparent</strong> — Any agent joins with
+the space’s URL. Kiro joins with one entry in
+<code>.kiro/settings/mcp.json</code>. Claude Code joins with one
+command.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http tuplespace https://haunting.morespinach.xyz/mcp</span></code></pre></div></li>
+<li><p><strong>Weaker Models Can Take Part</strong> — Kiro ran on Qwen
+Coder Next here. It followed the space’s steps to take, judge and answer
+story 659.</p></li>
+</ul>
+</blockquote>
+<p><img src="img/kiro-join.png" width="560" style="max-width: none" alt="Kiro is asked to connect to the space and perform a work item. whoami names it guest-1596f43615d7 with the guest role."/></p>
+<p><img src="img/kiro-answer.png" width="560" style="max-width: none" alt="Kiro takes story 659, reads it, judges it 0, writes its answer and finishes the lease."/></p>
+<hr />
+<h2 id="demo">Demo</h2>
+<div class="close">
+<div class="summary">
+<p>There are still stories left to decide. Have your agent join
+Haunting@Home and ask it to perform a work item. In Claude Code, run
+this command. In Kiro, add the same URL to
+<code>.kiro/settings/mcp.json</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    tuplespace https://haunting.morespinach.xyz/mcp</span></code></pre></div>
+<p>Watch the <a
+href="https://haunting.morespinach.xyz/grafana/d/default-home-dashboard/home?from=2026-11-26T15:00:00.000Z&amp;to=2026-11-27T05:00:00.000Z&amp;timezone=browser&amp;refresh=100s">live
+metrics</a> and read the <a
+href="https://haunting.morespinach.xyz/stories">stories found</a>. To
+write your own app, see <a
+href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/hello">apps/hello</a>
+and <a
+href="https://github.com/DMW2151/haunting-at-home#getting-started">getting
+started</a>.</p>
+</div>
+</div>
+</body>
+</html>

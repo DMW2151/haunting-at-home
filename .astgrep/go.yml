@@ -1,0 +1,149 @@
+# Go rules from the ast-grep catalog: https://ast-grep.github.io/catalog/go/
+id: use-any
+language: go
+severity: error
+message: Use any instead of interface{}.
+rule:
+  pattern: interface{}
+fix: any
+---
+id: use-clear
+language: go
+severity: error
+message: Use clear to empty a map.
+rule:
+  pattern:
+    context: for $KEY := range $MAP { delete($MAP, $KEY) }
+    strictness: cst
+fix: clear($MAP)
+---
+id: use-time-since
+language: go
+severity: error
+message: Use time.Since.
+rule:
+  pattern: time.Now().Sub($START)
+fix: time.Since($START)
+---
+id: reflect-type-for
+language: go
+severity: error
+message: Use reflect.TypeFor.
+rule:
+  pattern: reflect.TypeOf((*$TYPE)(nil)).Elem()
+fix: reflect.TypeFor[$TYPE]()
+---
+id: slices-clip
+language: go
+severity: error
+message: Use slices.Clip.
+rule:
+  pattern:
+    context: func f() { $SLICE = $SLICE[:len($SLICE):len($SLICE)] }
+    selector: assignment_statement
+constraints:
+  SLICE: { kind: identifier }
+fix: $SLICE = slices.Clip($SLICE)
+---
+id: use-fmt-appendf
+language: go
+severity: error
+message: Append formatted bytes directly with fmt.Appendf.
+rule:
+  pattern:
+    context: func f() { $BUF = append($BUF, []byte(fmt.Sprintf($$$ARGS))...) }
+    selector: assignment_statement
+constraints:
+  BUF: { kind: identifier }
+fix: $BUF = fmt.Appendf($BUF, $$$ARGS)
+---
+id: use-maps-copy
+language: go
+severity: error
+message: Consider maps.Copy after checking the map types are compatible.
+rule:
+  pattern:
+    context: for $KEY, $VALUE := range $SRC { $DST[$KEY] = $VALUE }
+    selector: for_statement
+    strictness: cst
+constraints:
+  DST: { kind: identifier }
+---
+id: use-range-over-int
+language: go
+severity: error
+message: Range over the integer instead.
+rule:
+  pattern:
+    context: for $I := 0; $I < $BOUND; $I++ { $$$BODY }
+    strictness: ast
+constraints:
+  BOUND:
+    any:
+      - kind: int_literal
+      - kind: identifier
+      - pattern: len($COLLECTION)
+---
+id: use-split-seq
+language: go
+severity: error
+message: Range over strings.SplitSeq or FieldsSeq instead.
+rule:
+  pattern:
+    context: for _, $ITEM := range $PKG.$FN($$$ARGS) { $$$BODY }
+    selector: for_statement
+constraints:
+  PKG: { regex: ^(strings|bytes)$ }
+  FN: { regex: ^(Split|Fields)$ }
+transform:
+  SEQ: { replace: { source: $FN, replace: $, by: Seq } }
+fix: for $ITEM := range $PKG.$SEQ($$$ARGS) { $$$BODY }
+---
+id: unmarshal-tag-is-dash
+language: go
+severity: error
+message: 'A json:"-," tag still lets JSON input set the field via the "-" key.'
+rule:
+  pattern: $TAG
+  kind: raw_string_literal
+  inside: { kind: field_declaration }
+constraints:
+  TAG: { regex: 'json:"-,' }
+---
+id: named-structs-only
+language: go
+severity: error
+message: Declare each struct as a named type, with its doc, at package level; not in a function or inside another type.
+note: struct{} alone, as in chan struct{} or a set, is fine.
+rule:
+  kind: struct_type
+  not:
+    any:
+      - regex: '^struct\s*\{\s*\}$'
+      - inside: { kind: type_spec }
+---
+id: no-default-http-client
+language: go
+severity: error
+message: The default client never times out; use a client with a timeout.
+ignores: ["**/*_test.go"]
+rule:
+  any:
+    - kind: selector_expression
+      regex: '^http\.DefaultClient$'
+    - kind: call_expression
+      regex: '^http\.(Get|Head|Post|PostForm)\('
+---
+id: no-done-context
+language: go
+severity: error
+message: A context cancelled to make a call not wait aborts it over MCP; use Rdp or Inp.
+ignores: ["**/*_test.go"]
+rule:
+  pattern:
+    context: func f() { $CANCEL() }
+    selector: expression_statement
+  follows:
+    pattern:
+      context: func f() { $CTX, $CANCEL := context.WithCancel($PARENT) }
+      selector: short_var_declaration

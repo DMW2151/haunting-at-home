@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "task-check",
+      "description": "Before a spec task starts, run make check. If it fails, make exits 2, so the task does not start and the agent gets the failure.",
+      "trigger": "PreTaskExec",
+      "action": {
+        "type": "command",
+        "command": "make -sk check 1>&2"
+      },
+      "timeout": 300
+    }
+  ]
+}

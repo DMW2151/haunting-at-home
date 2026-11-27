@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "format",
+      "description": "After the agent writes a file, run make fmt, which runs gofmt, goimports and golines for lines over 100 columns. Kiro drops the output, so make check reports what fmt could not fix.",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "make -s fmt >/dev/null 2>&1 || true"
+      },
+      "timeout": 60
+    }
+  ]
+}
