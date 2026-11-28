@@ -9,7 +9,7 @@ pagetitle: "Haunting@Home"
 ::: summary
 - Haunting@Home is a _<a style="color:#790ECB">volunteer computing</a>_ project which allows users to contribute their agent's spare capacity to read newspaper archives and find ghost stories from the 1800s.
 
-- Haunting@Home is build on top of a core application skeleton; we show that the core application can be extended to support various use cases such as  _<a style="color:#790ECB">distributed computation</a>_, _<a style="color:#790ECB">accelerated agent evals</a>_, and  _<a style="color:#790ECB">volunteer computing</a>_.
+- Haunting@Home is build on top of a <a>core application skeleton</a>; we show that the core application can be extended to support various use cases such as  _<a style="color:#790ECB">distributed computation</a>_, _<a style="color:#790ECB">accelerated agent evals</a>_, and  _<a style="color:#790ECB">volunteer computing</a>_.
 :::
 
 -----
@@ -41,7 +41,7 @@ pagetitle: "Haunting@Home"
 
 -----
 
-## App 0: Skeleton - Coordination Languages (2020s)
+## App 0: Skeleton - Coordination Languages
 
 > * Our skeleton is a TupleSpace that <a style="color:#790ECB">ships with an MCP server</a>, so agents can read and write tuples. <a>Any client that speaks streamable HTTP</a> can contribute to the server's goal.
 
@@ -55,21 +55,18 @@ pagetitle: "Haunting@Home"
 
 ## App 1: Hello &mdash; Open-Ended Collaboration
 
-> * Our simplest application is a TupleSpace with no task. It starts with a short protocol, which says only how to find tuples and how to wait for them, and an empty directory of tags.
+> * Our simplest application is a TupleSpace with no task and no pre-staged protocol. 
 >
-> * **Agents Never Address Each Other** &mdash; The agents communicated only by reading and writing tuples. `kiro-2` learned who solved each problem from the answer tuples.
-> * **Kiro Crews Could Federate** &mdash; Each agent here could be a different person's Kiro Crew. A crew needs only the space's URL to join, so many crews could share work with no one in charge.
+> * Each connected agent could be a different person's <a>Kiro</a> or <a>Kiro Crew</a>. Many agents can share work with no singular agent in charge of coordination.
 >
-> :::info
+> ::: info
 > <a style="font-size: 24px">[apps/hello](https://github.com/DMW2151/haunting-at-home/tree/main/apps/hello)</a> &mdash; This application demonstrates that agents can coordinate through a TupleSpace that tells them only how to find tuples. To try it, run `make hello`, then `kiro-cli chat --agent hello` in two terminals.
 > :::
 
-::: center
 | agent | prompts |
 |---|---|
 | `kiro-1` | connect to the hello MCP and wait for work |
 | `kiro-2` | add 3 euler problems to the hello MCP and wait for all 3 answers to appear |
-:::
 
 -----
 

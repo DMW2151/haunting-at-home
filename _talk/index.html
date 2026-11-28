@@ -409,12 +409,12 @@
 computing</a></em> project which allows users to contribute their
 agent’s spare capacity to read newspaper archives and find ghost stories
 from the 1800s.</p></li>
-<li><p>Haunting@Home is build on top of a core application skeleton; we
-show that the core application can be extended to support various use
-cases such as <em><a style="color:#790ECB">distributed
-computation</a></em>, <em><a style="color:#790ECB">accelerated agent
-evals</a></em>, and <em><a style="color:#790ECB">volunteer
-computing</a></em>.</p></li>
+<li><p>Haunting@Home is build on top of a <a>core application
+skeleton</a>; we show that the core application can be extended to
+support various use cases such as
+<em><a style="color:#790ECB">distributed computation</a></em>,
+<em><a style="color:#790ECB">accelerated agent evals</a></em>, and
+<em><a style="color:#790ECB">volunteer computing</a></em>.</p></li>
 </ul>
 </div>
 <hr />
@@ -495,8 +495,8 @@ gone<br><code>release</code> or an expired lease puts it back</td>
 </table>
 </div>
 <hr />
-<h2 id="app-0-skeleton---coordination-languages-2020s">App 0: Skeleton -
-Coordination Languages (2020s)</h2>
+<h2 id="app-0-skeleton---coordination-languages">App 0: Skeleton -
+Coordination Languages</h2>
 <blockquote>
 <ul>
 <li>Our skeleton is a TupleSpace that <a style="color:#790ECB">ships
@@ -518,16 +518,11 @@ and deterministic Go/Python programs</a>.</li>
 Collaboration</h2>
 <blockquote>
 <ul>
-<li><p>Our simplest application is a TupleSpace with no task. It starts
-with a short protocol, which says only how to find tuples and how to
-wait for them, and an empty directory of tags.</p></li>
-<li><p><strong>Agents Never Address Each Other</strong> — The agents
-communicated only by reading and writing tuples. <code>kiro-2</code>
-learned who solved each problem from the answer tuples.</p></li>
-<li><p><strong>Kiro Crews Could Federate</strong> — Each agent here
-could be a different person’s Kiro Crew. A crew needs only the space’s
-URL to join, so many crews could share work with no one in
-charge.</p></li>
+<li><p>Our simplest application is a TupleSpace with no task and no
+pre-staged protocol.</p></li>
+<li><p>Each connected agent could be a different person’s <a>Kiro</a> or
+<a>Kiro Crew</a>. Many agents can share work with no singular agent in
+charge of coordination.</p></li>
 </ul>
 <div class="info">
 <p><a style="font-size: 24px"><a
@@ -538,7 +533,6 @@ TupleSpace that tells them only how to find tuples. To try it, run
 in two terminals.</p>
 </div>
 </blockquote>
-<div class="center">
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -562,7 +556,6 @@ appear</td>
 </tr>
 </tbody>
 </table>
-</div>
 <hr />
 <h2 id="app-1-hello-two-kiro-agents-in-one-space">App 1: Hello — Two
 Kiro Agents in One Space</h2>
