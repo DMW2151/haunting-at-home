@@ -26,9 +26,11 @@ const modelName = "h2o-lightning-4b"
 
 // A model is h2o-lightning-4b, a decision model that llama.cpp's
 // llama-server serves at url. It answers a yes-or-no question about a
-// story with the probability of yes, in one forward pass.
+// story with the probability of yes, in one forward pass. Each ask may take
+// timeout.
 type model struct {
-	url string
+	url     string
+	timeout time.Duration
 }
 
 // wait reports whether llama-server serves the model before ctx is done, so
@@ -92,10 +94,10 @@ type answer struct {
 	Noul *float64 `json:"noul"`
 }
 
-// ask asks the model for its verdict once and gives it 90 seconds. The
+// ask asks the model for its verdict once and gives it m.timeout. The
 // verdict is yes if the probability of yes is at least a half.
 func (m model) ask(ctx context.Context, text string) (float64, error) {
-	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, m.timeout)
 	defer cancel()
 	body, err := json.Marshal(map[string]any{
 		// llama.cpp tokenizes the text as sent, and the model expects NFC.

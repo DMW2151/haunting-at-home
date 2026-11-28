@@ -112,7 +112,8 @@ func replay(t *testing.T, dir string, c collection) []string {
 	defer contrary.Close()
 	var workers sync.WaitGroup
 	for i, m := range []string{honest.URL, honest.URL, contrary.URL} {
-		workers.Go(func() { _ = work(ctx, sp, model{url: m}, fmt.Sprint("seer-", i)) })
+		lm := model{url: m, timeout: time.Minute}
+		workers.Go(func() { _ = work(ctx, sp, lm, fmt.Sprint("seer-", i)) })
 	}
 
 	a := &archive{

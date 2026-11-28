@@ -6,7 +6,8 @@ One binary has three modes. `-store` serves the years of the Collection
 from a volume. `-serve` holds the space under its policy and runs the
 Coordinator. `-join` runs a Worker. `deploy/` runs everything on one DOKS
 cluster in nyc2. The cluster runs the Store, the Coordinator, llama-server
-on GPU nodes and a StatefulSet of Workers, each with its own token. It also
+on GPU nodes and on one CPU node, and a StatefulSet of Workers for each,
+with a token for each Worker. It also
 runs Prometheus, Grafana and Traefik. Traefik serves everything at `domain`
 over HTTPS, with a certificate from Let's Encrypt.
 
@@ -35,7 +36,8 @@ so a year with hundreds of thousands of articles never sits in memory.
   where each line is a SHA-256, a name and a Role.
 - A Worker's `model.judge` asks llama-server's `/v1/systemone` one
   yes-or-no question. It answers 1 if the probability of yes is at least a
-  half. It retries a failed call and waits while llama-server restarts.
+  half. It gives each call `-timeout`, 90 s by default. It retries a
+  failed call and waits while llama-server restarts.
 - `/stories` and `/stories.json` serve the Finds beside the space.
 
 ## Data Models
@@ -65,7 +67,13 @@ so a year with hundreds of thousands of articles never sits in memory.
   in one forward pass and writes nothing, so a large batch lets one pass
   read many slots. Its pod holds the node's only GPU, so a new pod starts
   only after the old one stops.
-- The Workers are a StatefulSet, so each pod finds its own token by its
+- With `cpu_workers` above 0, one CPU node runs a llama-server alone,
+  with a slot for each of those Workers. The node is tainted, and only
+  that llama-server tolerates the taint. It serves Q4_K_M, which fits the
+  node. It may take minutes over a story, so its Workers wait 10 minutes.
+  When no GPU is up, it keeps the replay moving for the price of a CPU
+  node.
+- Each set of Workers is a StatefulSet, so each pod finds its own token by its
   name. A token's holder joins as a guest under the token's name. The ops
   token belongs to the Coordinator.
 - The Coordinator keeps its markers and found.jsonl on a volume, so a

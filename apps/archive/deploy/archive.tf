@@ -7,8 +7,18 @@ locals {
     name  = "${local.model}-${random_uuid.worker[i].result}"
     token = random_password.worker[i].result
   }]
+  cpu_workers = [for i in range(var.cpu_workers) : {
+    name  = "${local.model}-${random_uuid.cpu_worker[i].result}"
+    token = random_password.cpu_worker[i].result
+  }]
+  # Each set of workers is a StatefulSet that asks its own llama-server. A
+  # CPU node judges a story in minutes, not seconds.
+  fleets = {
+    worker       = { replicas = var.workers, llama = "llama", timeout = "90s" }
+    "worker-cpu" = { replicas = var.cpu_workers, llama = "llama-cpu", timeout = "10m" }
+  }
   tokens = join("\n", concat(
-    [for w in local.workers : "${sha256(w.token)} ${w.name} guest"],
+    [for w in concat(local.workers, local.cpu_workers) : "${sha256(w.token)} ${w.name} guest"],
     ["${sha256(random_password.ops.result)} ops coordinator"],
   ))
   nonroot = 65532 # The distroless image's user, which must own its volumes.
@@ -20,6 +30,16 @@ resource "random_uuid" "worker" {
 
 resource "random_password" "worker" {
   count   = var.workers
+  length  = 40
+  special = false
+}
+
+resource "random_uuid" "cpu_worker" {
+  count = var.cpu_workers
+}
+
+resource "random_password" "cpu_worker" {
+  count   = var.cpu_workers
   length  = 40
   special = false
 }
@@ -293,12 +313,94 @@ resource "kubernetes_service_v1" "llama" {
   }
 }
 
+# llama-server on the CPU node, with a slot for each CPU worker.
+resource "kubernetes_deployment_v1" "llama_cpu" {
+  wait_for_rollout = false # Apply returns; the pods come up on their own.
+  metadata {
+    name      = "llama-cpu"
+    namespace = local.ns
+  }
+  spec {
+    replicas = var.cpu_workers > 0 ? 1 : 0
+    selector {
+      match_labels = { app = "llama-cpu" }
+    }
+    strategy {
+      type = "Recreate" # One pod fits the node.
+    }
+    template {
+      metadata {
+        labels = { app = "llama-cpu" }
+      }
+      spec {
+        node_selector = { "doks.digitalocean.com/node-pool" = "${var.name}-llm" }
+        toleration {
+          key      = "llm"
+          operator = "Exists"
+          effect   = "NoSchedule"
+        }
+        container {
+          name  = "llama"
+          image = "ghcr.io/ggml-org/llama.cpp:server-b12375"
+          args = [
+            "-hf", var.cpu_model, "--no-mmproj", "--alias", local.model, "-t", "4",
+            "-np", tostring(var.cpu_workers), "--no-kv-unified", "-c", tostring(var.cpu_workers * 8192),
+            "--host", "0.0.0.0", "--port", "8080",
+          ]
+          env { # Where -hf downloads the model, once a pod.
+            name  = "LLAMA_CACHE"
+            value = "/cache"
+          }
+          port {
+            container_port = 8080
+          }
+          readiness_probe { # Ready once the model is loaded.
+            http_get {
+              path = "/health"
+              port = 8080
+            }
+            period_seconds = 10
+          }
+          volume_mount {
+            name       = "cache"
+            mount_path = "/cache"
+          }
+          # The node's 4 vCPUs. The model and its slots take about 4 GB.
+          resources {
+            requests = { cpu = "3", memory = "5Gi" }
+          }
+        }
+        volume {
+          name = "cache"
+          empty_dir {}
+        }
+      }
+    }
+  }
+}
+
+resource "kubernetes_service_v1" "llama_cpu" {
+  metadata {
+    name      = "llama-cpu"
+    namespace = local.ns
+  }
+  spec {
+    selector = { app = "llama-cpu" }
+    port {
+      port = 8080
+    }
+  }
+}
+
 resource "kubernetes_secret_v1" "worker_tokens" {
   metadata {
     name      = "worker-tokens"
     namespace = local.ns
   }
-  data = { for i, w in local.workers : "worker-${i}" => w.token }
+  data = merge(
+    { for i, w in local.workers : "worker-${i}" => w.token },
+    { for i, w in local.cpu_workers : "worker-cpu-${i}" => w.token },
+  )
 }
 
 resource "kubernetes_service_v1" "worker" {
@@ -314,20 +416,21 @@ resource "kubernetes_service_v1" "worker" {
 
 # A StatefulSet, so that each pod finds its token by its name.
 resource "kubernetes_stateful_set_v1" "worker" {
+  for_each         = local.fleets
   wait_for_rollout = false # Apply returns; the pods come up on their own.
   metadata {
-    name      = "worker"
+    name      = each.key
     namespace = local.ns
   }
   spec {
-    replicas     = var.workers
+    replicas     = each.value.replicas
     service_name = kubernetes_service_v1.worker.metadata[0].name
     selector {
-      match_labels = { app = "worker" }
+      match_labels = { app = each.key }
     }
     template {
       metadata {
-        labels = { app = "worker" }
+        labels = { app = each.key }
       }
       spec {
         container {
@@ -336,7 +439,8 @@ resource "kubernetes_stateful_set_v1" "worker" {
           args = [
             "-join", "http://archive.${local.ns}.svc.cluster.local:7777/mcp",
             "-token-file", "/tokens/$(POD_NAME)",
-            "-llama", "http://llama.${local.ns}.svc.cluster.local:8080",
+            "-llama", "http://${each.value.llama}.${local.ns}.svc.cluster.local:8080",
+            "-timeout", each.value.timeout,
           ]
           env {
             name = "POD_NAME"
@@ -368,8 +472,13 @@ resource "kubernetes_stateful_set_v1" "worker" {
 
   lifecycle {
     precondition {
-      condition     = var.workers == 0 || var.workers >= var.n + var.m
-      error_message = "QUORUM(n, m) needs no workers or at least n + m."
+      condition     = each.value.replicas == 0 || each.value.replicas >= var.n + var.m
+      error_message = "QUORUM(n, m) needs no workers or at least n + m in each StatefulSet."
     }
   }
+}
+
+moved {
+  from = kubernetes_stateful_set_v1.worker
+  to   = kubernetes_stateful_set_v1.worker["worker"]
 }

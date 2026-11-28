@@ -74,6 +74,18 @@ variable "workers" {
   default     = 96
 }
 
+variable "cpu_workers" {
+  description = "Always-on workers asking the model on a CPU node, which judges slowly but costs little. Each has a slot on that node's llama-server. QUORUM(n, m) needs at least n + m, or 0 for no CPU node."
+  type        = number
+  default     = 3
+}
+
+variable "cpu_model" {
+  description = "The GGUF of h2o-lightning-4b that the CPU node's llama-server serves. Q4_K_M and three slots fit in an s-4vcpu-8gb node."
+  type        = string
+  default     = "h2oai/h2o-lightning-4b-gguf:Q4_K_M"
+}
+
 variable "n" {
   description = "The n of QUORUM(n, m), which is the number of verdicts asked for first."
   type        = number

@@ -37,7 +37,7 @@
 //
 //	archive [-serve :7777] [-data data] [-source url] [-n 2] [-m 1] [-chunk 5000]
 //	        [-from 1878] [-to 1977] [-tokens file]
-//	archive -join http://space:7777/mcp [-token-file f] [-llama url]
+//	archive -join http://space:7777/mcp [-token-file f] [-llama url] [-timeout 90s]
 //	archive -store :8080 [-data store]
 package main
 
@@ -103,6 +103,11 @@ func run() error {
 		"http://localhost:8080",
 		"with -join: the URL of llama-server, serving h2o-lightning-4b",
 	)
+	timeout := flag.Duration(
+		"timeout",
+		90*time.Second,
+		"with -join: how long the model may take over one story",
+	)
 	storeAddr := flag.String(
 		"store",
 		"",
@@ -130,7 +135,8 @@ func run() error {
 			}
 			token = strings.TrimSpace(string(b))
 		}
-		return joined(ctx, *join, token, model{url: strings.TrimSuffix(*llama, "/")})
+		lm := model{url: strings.TrimSuffix(*llama, "/"), timeout: *timeout}
+		return joined(ctx, *join, token, lm)
 	}
 	policy := newPolicy()
 	if *tokens != "" {

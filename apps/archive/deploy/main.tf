@@ -83,6 +83,20 @@ resource "digitalocean_kubernetes_node_pool" "gpu" {
   node_count = var.gpus
 }
 
+# A node for the CPU llama-server alone. Its taint keeps other pods off.
+resource "digitalocean_kubernetes_node_pool" "llm" {
+  count      = var.cpu_workers > 0 ? 1 : 0
+  cluster_id = digitalocean_kubernetes_cluster.archive.id
+  name       = "${var.name}-llm"
+  size       = var.node_size
+  node_count = 1
+  taint {
+    key    = "llm"
+    value  = "cpu"
+    effect = "NoSchedule"
+  }
+}
+
 resource "digitalocean_container_registry" "swarm" {
   count                  = var.create_registry ? 1 : 0
   name                   = var.registry
