@@ -2,8 +2,8 @@
 
 queens counts N-Queens solutions on the farm, which is QUORUM(1, 0). Each
 task is a placement of queens on the first rows. Workers count the
-solutions for each task, and the coordinator sums them and checks the total
-against [OEIS A000170](https://oeis.org/A000170).
+solutions for each task, and the coordinator sums them. The tests check the
+sums against [OEIS A000170](https://oeis.org/A000170).
 
     go run ./apps/queens -n 14 -workers 8                 # in one process
     go run ./apps/queens -serve :7777 -n 15 -workers 0    # serve a job

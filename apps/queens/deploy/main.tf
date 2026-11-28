@@ -255,12 +255,20 @@ resource "kubernetes_job_v1" "workers" {
         image_pull_secrets {
           name = kubernetes_secret_v1.registry.metadata[0].name
         }
-        topology_spread_constraint {
-          max_skew           = 1
-          topology_key       = "kubernetes.io/hostname"
-          when_unsatisfiable = "DoNotSchedule"
-          label_selector {
-            match_labels = { app = "worker" }
+        # One worker to a node, apart from the space. Pods that share a
+        # node can share its physical cores and run slower.
+        affinity {
+          pod_anti_affinity {
+            required_during_scheduling_ignored_during_execution {
+              topology_key = "kubernetes.io/hostname"
+              label_selector {
+                match_expressions {
+                  key      = "app"
+                  operator = "In"
+                  values   = ["worker", "space"]
+                }
+              }
+            }
           }
         }
         container {
@@ -295,10 +303,9 @@ output "kube_config" {
 }
 
 output "logs" {
-  description = "The count and wall time from the space pod, and the tasks each worker pod did."
+  description = "The count and wall time from the space pod."
   value = join(" && ", [
     "terraform output -raw kube_config > .kubeconfig",
     "KUBECONFIG=.kubeconfig kubectl -n swarm logs job/space",
-    "KUBECONFIG=.kubeconfig kubectl -n swarm logs -l app=worker",
   ])
 }

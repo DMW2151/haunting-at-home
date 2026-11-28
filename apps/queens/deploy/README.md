@@ -8,7 +8,7 @@ One apply builds the cluster, the registry and the image, and runs the job.
     cd apps/queens/deploy
     terraform init
     terraform apply                     # returns when the count is in
-    $(terraform output -raw logs)       # the count and the tasks per worker
+    $(terraform output -raw logs)       # the count and the wall time
     terraform apply -var n=17 -var depth=3
     terraform destroy
 
