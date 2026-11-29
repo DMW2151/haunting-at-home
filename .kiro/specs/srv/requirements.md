@@ -44,6 +44,9 @@ this package, but it has its own spec in `.kiro/specs/quorum/`.
 6. IF the Space or the Guard returns an error, THEN THE MCP_Server SHALL return a tool error whose text is the text of the error.
 7. IF the arguments of a tool hold an unknown field or do not decode into the argument type of the tool, THEN THE MCP_Server SHALL return a tool error.
 8. THE MCP_Server SHALL state the cap of each wait_ms and lease_ms in the descriptions that clients read.
+9. THE MCP_Server SHALL give each tool a title and annotations. The annotations SHALL mark rd and whoami read-only, mark in and finish destructive, mark the other tools not destructive, and mark no tool open-world.
+10. THE MCP_Server SHALL advertise only the tools capability. It SHALL give its title, a description and a website in its server information.
+11. IF a request to /mcp comes from a browser page of another origin, THEN THE MCP_Server SHALL refuse it with HTTP 403.
 
 ### Requirement 2: Callers
 

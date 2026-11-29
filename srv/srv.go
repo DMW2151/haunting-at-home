@@ -94,7 +94,9 @@ func Serve(
 
 // Handler serves space, under policy if it is not nil. It serves [New]'s
 // server at /mcp, the metrics at /metrics and the view at /. It closes a
-// session that has been idle for half an hour.
+// session that has been idle for half an hour. It refuses a request to /mcp
+// from a browser page of another origin, as the transport requires. Clients
+// outside browsers send no Origin, so they pass.
 func Handler(space *tuplespace.Space, policy *tuplespace.Policy) http.Handler {
 	m := newMetrics(space)
 	server := newServer(space, policy, m)
@@ -106,9 +108,10 @@ func Handler(space *tuplespace.Space, policy *tuplespace.Policy) http.Handler {
 		return n
 	}
 	mux := http.NewServeMux()
-	mux.Handle("/mcp", mcp.NewStreamableHTTPHandler(
+	mcpHandler := mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return server },
-		&mcp.StreamableHTTPOptions{SessionTimeout: 30 * time.Minute}))
+		&mcp.StreamableHTTPOptions{SessionTimeout: 30 * time.Minute})
+	mux.Handle("/mcp", http.NewCrossOriginProtection().Handler(mcpHandler))
 	mux.Handle("/metrics", m)
 	mux.Handle("/", newViewer(space, policy))
 	return mux
@@ -166,8 +169,18 @@ func New(space *tuplespace.Space, policy *tuplespace.Policy) *mcp.Server {
 // calls in m.
 func newServer(space *tuplespace.Space, policy *tuplespace.Policy, m *metrics) *mcp.Server {
 	s := mcp.NewServer(
-		&mcp.Implementation{Name: "tuplespace", Version: "v0.1.0"},
-		&mcp.ServerOptions{Instructions: instructions},
+		&mcp.Implementation{
+			Name:        "tuplespace",
+			Title:       "Haunting@Home",
+			Description: "A Linda tuple space. Agents coordinate by writing, reading and taking tuples.",
+			Version:     "v0.1.0",
+			WebsiteURL:  "https://github.com/DMW2151/haunting-at-home",
+		},
+		&mcp.ServerOptions{
+			Instructions: instructions,
+			// The tools never change, and the server sends no log messages.
+			Capabilities: &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}},
+		},
 	)
 	ops := tuplespace.Interface(space)
 	g := gate{meter: m, guarded: policy != nil}
@@ -199,21 +212,26 @@ func newServer(space *tuplespace.Space, policy *tuplespace.Policy, m *metrics) *
 			return MatchOutput{Found: true, Tuple: &t}, nil
 		}
 	}
-	addTool(s, g, "out",
+	// Every tool acts on the space alone, so none is open-world. A tool
+	// that changes the space is destructive only if it can discard a tuple
+	// for good.
+	readOnly := mcp.ToolAnnotations{ReadOnlyHint: true}
+	discards := func(b bool) mcp.ToolAnnotations { return mcp.ToolAnnotations{DestructiveHint: &b} }
+	addTool(s, g, "out", "Write a tuple", discards(false),
 		"Write a tuple to the space.",
 		func(ctx context.Context, in OutInput) (Empty, error) {
 			return Empty{}, ops.Out(ctx, in.Tuple)
 		})
-	addTool(s, g, "rd",
+	addTool(s, g, "rd", "Read a tuple", readOnly,
 		"Read a tuple matching a template without removing it, "+
 			"waiting up to wait_ms for one to appear.",
 		match(ops.Rd, waitLimit("rd")))
-	addTool(s, g, "in",
+	addTool(s, g, "in", "Remove a tuple", discards(true),
 		"Remove and return a tuple matching a template, "+
 			"waiting up to wait_ms for one to appear. "+
 			"The tuple is gone for good; prefer take for work that could fail.",
 		match(ops.In, waitLimit("in")))
-	addTool(s, g, "take",
+	addTool(s, g, "take", "Take a tuple under a lease", discards(false),
 		"Remove a tuple matching a template under a lease, "+
 			"waiting up to wait_ms for one to appear. "+
 			"Call finish when done; if the lease expires first, the tuple returns to the space.",
@@ -231,23 +249,23 @@ func newServer(space *tuplespace.Space, policy *tuplespace.Policy, m *metrics) *
 				Expires:     l.Expires,
 			}, nil
 		})
-	addTool(s, g, "renew",
+	addTool(s, g, "renew", "Renew a lease", discards(false),
 		"Extend a lease from take so it expires lease_ms from now.",
 		func(ctx context.Context, in RenewInput) (RenewOutput, error) {
 			expires, err := ops.Renew(ctx, in.LeaseID, lease(in.LeaseMS))
 			return RenewOutput{Expires: expires}, err
 		})
-	addTool(s, g, "finish",
+	addTool(s, g, "finish", "Finish a lease", discards(true),
 		"End a lease from take and discard its tuple. Write any results with out first.",
 		func(ctx context.Context, in LeaseInput) (Empty, error) {
 			return Empty{}, ops.Finish(ctx, in.LeaseID)
 		})
-	addTool(s, g, "release",
+	addTool(s, g, "release", "Release a lease", discards(false),
 		"End a lease from take and return its tuple to the space now, for another agent to take.",
 		func(ctx context.Context, in LeaseInput) (Empty, error) {
 			return Empty{}, ops.Release(ctx, in.LeaseID)
 		})
-	addTool(s, g, "whoami",
+	addTool(s, g, "whoami", "Who am I", readOnly,
 		"Return the name this space knows you by, and your role; both are empty in an open space.",
 		func(ctx context.Context, _ Empty) (WhoOutput, error) {
 			c, _ := tuplespace.CallerOf(ctx)
@@ -260,16 +278,21 @@ func newServer(space *tuplespace.Space, policy *tuplespace.Policy, m *metrics) *
 }
 
 // addTool adds a tool with schemas that schemaFor infers from In and Out.
+// It marks the tool closed-world.
 // Unlike [mcp.AddTool], it does not check the arguments against the
 // schema, which only documents them. The space alone validates, so its
 // errors are the same in process and over the wire. g names each call's
 // Caller and records the call.
 func addTool[In, Out any](
-	s *mcp.Server, g gate, name, description string, h func(context.Context, In) (Out, error),
+	s *mcp.Server, g gate, name, title string, a mcp.ToolAnnotations, description string,
+	h func(context.Context, In) (Out, error),
 ) {
+	a.OpenWorldHint = new(false)
 	t := &mcp.Tool{
 		Name:         name,
+		Title:        title,
 		Description:  description,
+		Annotations:  &a,
 		InputSchema:  schemaFor[In](name),
 		OutputSchema: schemaFor[Out](name),
 	}

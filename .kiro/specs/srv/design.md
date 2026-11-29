@@ -167,6 +167,19 @@ can see the sweep, which wakes the caller before its wait ends. Tests:
 
 **Validates: Requirements 6.1, 6.2, 6.3, 6.4**
 
+### Property 8: What a client is told
+
+A client learns what each tool does to the space before it calls it. rd
+and whoami only read. in and finish can discard a tuple for good, so they
+are destructive. out, take, renew and release keep every tuple, so they
+are not. Every tool acts on the space alone, so none is open-world. The
+server advertises only tools. Its tools never change, and it sends no log
+messages. /mcp refuses a request whose Origin names another site.
+Clients outside browsers send no Origin. Tests: `TestAdvertised` and
+`TestCrossOrigin`.
+
+**Validates: Requirements 1.9, 1.10, 1.11**
+
 ## Error Handling
 
 - A Space or Guard error becomes a tool error whose text is the text of the

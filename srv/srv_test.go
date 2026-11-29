@@ -3,12 +3,15 @@ package srv
 import (
 	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/dmw2151/haunting-at-home/tuplespace"
+	"github.com/google/go-cmp/cmp"
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -176,6 +179,73 @@ func TestBadArguments(t *testing.T) {
 		res, err := cs.CallTool(context.Background(), params)
 		if err == nil && !res.IsError {
 			t.Errorf("%s %s succeeded, want a tool error", tc.tool, tc.args)
+		}
+	}
+}
+
+// A hint is what a tool's annotations tell a client: whether it only reads
+// the space, and whether it can discard a tuple for good.
+type hint struct{ ReadOnly, Destructive bool }
+
+// TestAdvertised requires the server to advertise only the tools
+// capability, and each tool to carry a title and the hints that match what
+// it does to the space. No tool is open-world.
+func TestAdvertised(t *testing.T) {
+	cs := session(t)
+	only := &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}}
+	if diff := cmp.Diff(only, cs.InitializeResult().Capabilities); diff != "" {
+		t.Errorf("capabilities (-want +got):\n%s", diff)
+	}
+	want := map[string]hint{
+		"out": {}, "rd": {ReadOnly: true}, "in": {Destructive: true}, "take": {},
+		"renew": {}, "finish": {Destructive: true}, "release": {}, "whoami": {ReadOnly: true},
+	}
+	got := map[string]hint{}
+	for tool, err := range cs.Tools(context.Background(), nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := tool.Annotations
+		if tool.Title == "" || a == nil || a.OpenWorldHint == nil || *a.OpenWorldHint {
+			t.Errorf("%s has title %q and annotations %+v, want a title and a closed world",
+				tool.Name, tool.Title, a)
+			continue
+		}
+		// The protocol's default for a tool that writes is destructive.
+		got[tool.Name] = hint{
+			a.ReadOnlyHint,
+			!a.ReadOnlyHint && (a.DestructiveHint == nil || *a.DestructiveHint),
+		}
+	}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("tool hints (-want +got):\n%s", diff)
+	}
+}
+
+// TestCrossOrigin requires /mcp to refuse a request from a browser page of
+// another origin, and to serve one from a client that sends no Origin.
+func TestCrossOrigin(t *testing.T) {
+	ts := httptest.NewServer(Handler(tuplespace.New(), nil))
+	defer ts.Close()
+	const initialize = `{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": ` +
+		`{"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}}`
+	for origin, want := range map[string]int{"https://elsewhere.example": http.StatusForbidden, "": http.StatusOK} {
+		req, err := http.NewRequest(http.MethodPost, ts.URL+"/mcp", strings.NewReader(initialize))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept", "application/json, text/event-stream")
+		if origin != "" {
+			req.Header.Set("Origin", origin)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = res.Body.Close()
+		if res.StatusCode != want {
+			t.Errorf("initialize with Origin %q = %d, want %d", origin, res.StatusCode, want)
 		}
 	}
 }
