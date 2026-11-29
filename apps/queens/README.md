@@ -11,6 +11,24 @@ sums against [OEIS A000170](https://oeis.org/A000170).
 
 [`deploy/`](deploy) runs a job on DigitalOcean Kubernetes.
 
+## A crash loses no work
+
+This script counts the solutions of 17-queens with four workers in two
+processes. Five seconds in, it kills one process.
+
+    go build -o /tmp/queens ./apps/queens
+    /tmp/queens -serve :7777 -n 17 -workers 0 & space=$!
+    /tmp/queens -join http://localhost:7777/mcp -workers 2 &
+    /tmp/queens -join http://localhost:7777/mcp -workers 2 & crash=$!
+    sleep 5 && kill -9 $crash
+    wait $space    # 17-queens: 95815104 solutions, 2786 tasks, 75s wall
+
+The count still matches A000170. The killed workers' tasks return to the
+space when their leases lapse. After a minute of silence from those
+workers, the coordinator gives their tasks to the workers left. So the job
+takes about a minute longer than the 15 s it takes with no crash. Watch it
+at http://localhost:7777/.
+
 ## Scaling
 
 18-queens at depth 3 is 3,420 tasks. This run used c-4 nodes with one
