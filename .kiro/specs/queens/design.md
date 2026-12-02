@@ -2,7 +2,7 @@
 
 ## Overview
 
-queens is the bag of tasks (Carriero and Gelernter) on `srv.Farm`. The
+queens is Linda's bag of tasks on `srv.Farm`. The
 coordinator writes one task for each Placement. Workers count the
 completions of each Placement, and the coordinator sums the counts. The farm
 makes the count fault tolerant, because the task of a worker that dies

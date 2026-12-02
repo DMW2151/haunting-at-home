@@ -27,7 +27,7 @@ Linda has no negative match, so a worker cannot take "a task I have not
 answered". Assignments addressed to workers by name are the canonical way
 around that, and they let the coordinator keep workers distinct. The
 coordinator owns its tally and talks only through tuples, as the
-coordinators of Carriero and Gelernter do. It waits on two templates at
+coordinators of Linda programs do. It waits on two templates at
 once, with one goroutine for each that feeds one loop.
 
 Workers differ in speed by orders of magnitude. A Go function takes
@@ -144,7 +144,7 @@ sentence of Requirement 3.6 is not checked.
   QUORUM keeps the distinct workers and the agreement. It changes two
   things. It asks for a fixed number of tiebreakers, and it takes the
   tiebreakers' answer when no majority forms.
-- Linda gives the coordinator and workers of Carriero and Gelernter. With
+- Linda gives the coordinator and workers. With
   n = 1, QUORUM is their bag of tasks. Addressed tuples replace a negative
   match.
 - Self-consistency (Wang et al., 2022) samples a model several times and

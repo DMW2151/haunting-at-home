@@ -34,7 +34,7 @@ are out of scope unless the user asks for them.
 
 ## Lineage
 
-A tuple space is a coordination language (Gelernter and Carriero). Stay
+A tuple space is a coordination language. Stay
 close to Linda. Deviate only for a stated reason. Before you add an API
 shape, find what Linda, C-Linda, JavaSpaces and the Event Heap do. A Go
 helper does not change the language. Prefer a canonical pattern (bag of

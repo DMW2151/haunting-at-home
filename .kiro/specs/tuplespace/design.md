@@ -265,7 +265,7 @@ grant of a short sum, or of a Role that the Policy lacks, fails. Test:
 ## Lineage
 
 A tuple space is a coordination language, separate from the computation
-language (Gelernter and Carriero). This one stays close to Linda and
+language. This one stays close to Linda and
 deviates only for a reason.
 
 These parts are kept from Linda.
