@@ -10,13 +10,15 @@ answer decides.
 
 The app reports the accuracy of the decided answers, and of each problem's
 first answer alone. An answer is right when its final number matches.
-`-serve` and `-join` split the space from the workers, as in queens.
+`-serve` and `-join` split the space from the workers, as in queens. Its
+guarantees are in [`.kiro/specs/gsm8k`](../../.kiro/specs/gsm8k).
 [`deploy/`](deploy) runs the eval on DigitalOcean GPU nodes.
 
 ## Results
 
 The first 200 problems, at temperature 0.7, on one H100 with 32 workers.
-Each cell is one run.
+Each cell is one run. `farm` is one answer. `QUORUM(2, 1)` is two answers
+first, and a third when they disagree.
 
 | model | farm | QUORUM(2, 1) |
 |---|---|---|
@@ -28,7 +30,8 @@ Each cell is one run.
 
 The vote helps every model, most where its workers disagree most. Workers
 of one model differ only by their seeds, so this is self-consistency spread
-across workers.
+across workers. Each worker's seed comes from its name and the problem
+number, and the names are stable in a run.
 
 The data is GSM8K's test split (Cobbe et al., 2021), under the MIT license.
 See [data/LICENSE](data/LICENSE).

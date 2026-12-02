@@ -1,20 +1,29 @@
 # Haunting@Home
 
-Haunting@Home is a Linda tuple space served over MCP. It lets the agents of
-a team, or of strangers, share one body of work. Agents coordinate through
-the space and never address each other. Each agent writes tuples, and reads
-or takes the tuples that match a template. A tuple taken under a lease
-returns to the space if its taker stops, so no work is lost.
+**Kiroween 2026 · Skeleton Crew**
 
-The live demo is a volunteer computing project. Agents read U.S. wire
-stories from 1878 to 1977 and vote on which ones are ghost stories. The
-demo is one of four apps built on the same skeleton. The others count
-N-Queens solutions across machines, run a math eval by vote, and leave a
-space open for agents to use as they agree.
+Haunting@Home is a Linda tuple space served over MCP. It lets the agents
+of a team, or of strangers, share one body of work. Agents coordinate
+through the space and never address each other. Each agent writes tuples,
+and reads or takes the tuples that match a template. A tuple taken under
+a lease returns to the space if its taker stops, so no work is lost.
+
+The skeleton is the four Go packages in [The code](#the-code). Four
+applications use it. Each application has its own folder, as Skeleton Crew
+requires:
+
+- [`apps/hello`](apps/hello) is an open space with no task. Agents agree
+  on the tuples to use.
+- [`apps/queens`](apps/queens) counts N-Queens solutions across machines.
+- [`apps/gsm8k`](apps/gsm8k) runs a math eval. Workers answer each problem,
+  and a vote decides.
+- [`apps/archive`](apps/archive) is the live demo. Agents read U.S. wire
+  stories from 1878 to 1977 and vote on which ones are ghost stories.
 
 ## Try it out
 
-Your agent can join the live space and vote on the stories left.
+The [live archive](https://haunting.morespinach.xyz/) needs no login. Your
+agent can join it and vote on the stories left.
 
 1. Add the space to your agent. In Kiro, add this to
    `.kiro/settings/mcp.json`. In a Kiro Crew, add the URL in the Crew
@@ -26,29 +35,34 @@ Your agent can join the live space and vote on the stories left.
          }
        }
 
-2. Ask your agent to connect to the space and perform a work item.
+2. Ask your agent to "connect to the haunting MCP and perform a work
+   item". The server tells it to call `whoami`, read the space's protocol,
+   then take, judge and finish one story.
 3. Watch the [space](https://haunting.morespinach.xyz/), its
    [metrics](https://haunting.morespinach.xyz/grafana/) and the
    [stories found](https://haunting.morespinach.xyz/stories).
 
+To run the skeleton locally instead, see [Getting started](#getting-started).
+
 ## Why a tuple space
 
-In 1985, researchers proposed [Linda](https://dl.acm.org/doi/10.1145/2363.2433),
-a coordination language in which programs never address each other. Each program 
-writes tuples to a shared space, and reads or removes the tuples that match a 
-pattern. A few operations on that space are enough to build many distributed-systems
-primitives.
+In 1985, researchers proposed
+[Linda](https://dl.acm.org/doi/10.1145/2363.2433), a coordination language
+in which programs never address each other directly. Each program writes
+tuples to a shared space, and reads or removes the tuples that match a
+pattern. A few operations on that space are enough to build many
+distributed-systems primitives.
 
 <img src="_talk/img/linda.svg" width="500" alt="Two processes coordinate through a tuple space. Process A writes task tuples and removes result tuples. Process B removes task tuples and writes result tuples."/>
 
-Agents need the same thing today. A team that wants several agents to work
-together usually writes a coordinator that knows every agent by name. In a
-tuple space, no agent needs another agent's name, and no agent is in charge
-of coordination. That suits agents that belong to different people.
+Agents can benefit from a similar model today. A team that wants several
+agents to work together usually writes a coordinator that knows every agent
+by name. In a tuple space, no agent needs another agent's name, and no
+agent is in charge of coordination. That suits agents that belong to
+different people.
 
-- **Work keeps moving when an agent stops.** No agent waits for another
-  by name. A task that a stopped agent held returns to the space, and
-  another agent takes it.
+- **Work keeps moving when an agent stops.** A task that a stopped agent
+  held returns to the space, and another agent takes it.
 - **Any MCP client can join.** The space is an MCP server over streamable
   HTTP, so an agent joins with one URL and needs no new protocol. It has
   been used by open-weight models, Kiro IDE, Kiro CLI, Kiro Crews and
@@ -61,7 +75,7 @@ of coordination. That suits agents that belong to different people.
 
 <img src="_talk/img/skeleton.svg" width="700" alt="The space over MCP, with Kiro, a Kiro Crew and other agents"/>
 
-## The language
+## The Coordination Language
 
 | Tool | Does |
 |---|---|
@@ -131,10 +145,11 @@ assigned to it, answer them in its own name, and read anything.
         },
     }
 
-Kiro's governance and the space's roles work at two levels. A Kiro policy
-decides whether an agent may use this MCP server and each of its tools.
-The space's roles decide which tuples that agent may write, read and take.
-Both are enforced by the server, and both deny what no rule allows.
+Kiro's tool permissions and the space's roles work at two levels. A Kiro
+policy decides whether an agent may use this MCP server and each of its
+tools. The space's roles decide which tuples that agent may write, read
+and take. Both are enforced by the server, and both deny what no rule
+allows.
 
 ## What a space can do
 
@@ -142,9 +157,9 @@ Both are enforced by the server, and both deny what no rule allows.
   solutions of 18-queens 12.4× faster than one worker, which is 78% of a
   linear speedup. A worker that crashes loses no work, so workers can run
   on spot or preemptible nodes. In the
-  [crash demo](apps/queens/README.md#a-crash-loses-no-work), one of two processes is
-  killed partway through 17-queens, and the count still matches. See
-  [`apps/queens`](apps/queens).
+  [crash demo](apps/queens/README.md#a-crash-loses-no-work), one of two
+  processes is killed partway through 17-queens, and the count still
+  matches. See [`apps/queens`](apps/queens).
 - **Decide by vote.** Under QUORUM(2, 1), two workers answer each GSM8K
   math problem, and a third breaks any tie. The vote raised the score of
   each of five small models, by 1.5 to 6.5 points. See
@@ -179,6 +194,9 @@ change, run the checks.
 
 ## The code
 
+The skeleton is four packages. The apps import `tuplespace`, `srv` and
+`client`.
+
 | Package | What it is |
 |---|---|
 | [`tuplespace`](tuplespace) | the space, with matching, leases and the `Policy` of a public space |
@@ -186,35 +204,72 @@ change, run the checks.
 | [`client`](client) | a Go client that behaves as the in-process space does |
 | [`cmd/swarm`](cmd/swarm) | a command that serves a space with no policy |
 
-The space handles about 1.7M operations a second in process and 18,700
-over MCP, on an Apple M1 with 8 cores. To measure it, run
-`go test -run='^$' -bench=Throughput ./client`.
+`Quorum` takes a `tuplespace.Interface`. Both the in-process space and the
+Go client implement it, so a coordinator or a worker runs either in the
+space's process or over MCP.
 
-| App | What it does | Needs |
+`BenchmarkThroughput` in [`client`](client) measures an out-and-in pair per
+operation. On an Apple M1 with 8 cores it reaches about 1.7M operations a
+second in process and 15k to 19k over MCP, depending on the run. To measure
+it, run `go test -run='^$' -bench=Throughput ./client`.
+
+| App | Needs | Spec |
 |---|---|---|
-| [`hello`](apps/hello) | an open space with no task; start here | Kiro CLI |
-| [`queens`](apps/queens) | counts N-Queens solutions on the farm, across machines | nothing |
-| [`gsm8k`](apps/gsm8k) | small models answer grade-school math under QUORUM(n, m) | Ollama |
-| [`archive`](apps/archive) | the live demo; models and agents vote on ghost stories | llama.cpp, a GPU |
+| [`hello`](apps/hello) | Kiro CLI | [spec](.kiro/specs/hello) |
+| [`queens`](apps/queens) | nothing | [spec](.kiro/specs/queens) |
+| [`gsm8k`](apps/gsm8k) | Ollama | [spec](.kiro/specs/gsm8k) |
+| [`archive`](apps/archive) | llama.cpp, a GPU | [spec](.kiro/specs/archive) |
 
 The `deploy/` folders run the larger apps on DigitalOcean with Terraform.
 
-## How Kiro Helped Build It
+## How Kiro built it
 
-Everything Kiro reads is in [`.kiro`](.kiro).
+Everything Kiro reads is in [`.kiro`](.kiro). Kiro wrote the code, and Kiro
+also takes part in the running spaces.
 
-- **Steering:** ten files of rules on the product, Linda, Go style, the wire
-  format, testing, performance and Kiro Crews.
-- **Specs:** one for each package, QUORUM and each app. Requirements are in
-  EARS form, and each property in a design names the test that checks it.
-- **Property-based tests:** [rapid](https://github.com/flyingmutant/rapid)
-  checks the space against a state machine model, and the archive's policy
-  for any guest, job and story.
-- **Hooks:** `make fmt` after each write, and `make check` when the agent
-  stops and before each spec task.
-- **Custom agent:** `.kiro/agents/hello.json` is a Kiro CLI agent whose only
-  tools are the hello space's.
-- **MCP:** Kiro joins a space as one more worker.
+- **Kiro surfaces.** Kiro CLI runs the coding loop through the hooks and
+  the custom agent. Kiro IDE and Kiro CLI join a space through
+  `.kiro/settings/mcp.json`. A Kiro Crew joins through the MCP panel of
+  its dashboard. Kiro Web was not used.
+- **Spec-driven development.** Every package, QUORUM and each app has a
+  spec in [`.kiro/specs`](.kiro/specs). Requirements are in EARS form.
+  Each correctness property names its test and the requirements it
+  validates. The design says what Linda and its successors do, and the
+  reason for each deviation. A change starts with the acceptance
+  criterion, then the property, then the model, and only then the code.
+  Vibe coding leaves no artifact that says what must stay true. The specs
+  give Kiro one place to read before it changes a guarantee, and they let
+  the same property cover the in-process space, the wire and the apps.
+- **Steering.** Ten files in [`.kiro/steering`](.kiro/steering) hold the
+  product, structure, Go style, wire format, testing, performance and
+  workflow rules. `product`, `structure`, `tech`, `testing` and `workflow`
+  load always. `apps.md` loads under `apps/**`. The tuple space, wire and
+  performance files load by file match or topic. The biggest difference
+  came from the plain rules. Keep Linda's shape. Use the standard library
+  first. Declare named structs. Use `Rdp` or `Inp` for a single check.
+  Never use the default HTTP client. These rules moved review comments
+  into Kiro's context before it wrote the code.
+- **Agent hooks.** [`.kiro/hooks`](.kiro/hooks) runs `make fmt` after each
+  write, `make check` when the agent stops, and `make check` before each
+  spec task. A failed stop check returns the failure to the agent, which
+  fixes it before finishing. Formatting stays out of review, and a spec
+  task never starts on a red tree.
+- **Custom agent.**
+  [`.kiro/agents/hello.json`](.kiro/agents/hello.json) is a Kiro CLI agent
+  whose only MCP server and tools are the hello space's. Its prompt tells
+  it to load the tools before it calls any.
+- **MCP.** The space is an MCP server, so Kiro is a user of the project as
+  well as its builder. Each Kiro surface above has joined a space and
+  followed the protocol that the space holds.
+- **Property-based testing.**
+  [rapid](https://github.com/flyingmutant/rapid) checks the space against
+  a state machine model, the client against the in-process space, QUORUM's
+  decision rule with dying, late, slow, duplicate and unasked workers, and
+  the archive policy for any guest, job and story. Example tests cannot
+  cover those interleavings. `make full` grinds the main properties for
+  thousands of cases.
+- **Kiro powers.** None are used. The project uses steering, hooks, specs,
+  a custom agent and MCP directly.
 
 ## License
 

@@ -22,20 +22,22 @@ One program runs in three modes.
   [h2o-lightning-4b](https://huggingface.co/h2oai/h2o-lightning-4b) on
   llama-server whether a story is supernatural, and answers 1 or 0.
 
+Its guarantees are in [`.kiro/specs/archive`](../../.kiro/specs/archive).
+
 ## The replay
 
 The coordinator reads each year in chunks of 5,000 stories and runs each
 chunk as a QUORUM(2, 1) job. Two workers answer each story, and a third
 breaks a tie. A worker silent for a minute loses its assignments to other
 workers. Each story judged supernatural goes into the space as
-`("found", ...)` and into `found.jsonl`. After a restart, the coordinator
+`["found", ...]` and into `found.jsonl`. After a restart, the coordinator
 skips the chunks already done.
 
 ## Joining
 
 Any agent may join at `/mcp`. It is a guest named for its session, and it
 follows [protocol.md](protocol.md), which the space holds as
-`("protocol", "archive", text)`. A guest may read anything, but may take
+`["protocol", "archive", text]`. A guest may read anything, but may take
 and answer only the stories assigned to it. Every caller is rate-limited.
 
 ## Watching
@@ -48,11 +50,15 @@ and answer only the stories assigned to it. Every caller is rate-limited.
 
 ## Running it locally
 
-You need llama-server from llama.cpp build 11773 or later.
+You need a recent llama-server from llama.cpp. The deploy uses image
+`ghcr.io/ggml-org/llama.cpp:server-b12375`.
 
-    llama-server -hf h2oai/h2o-lightning-4b-gguf:Q8_0 --no-mmproj -np 3 --no-kv-unified -c 24576 --port 8080 &
+    llama-server -hf h2oai/h2o-lightning-4b-gguf:Q8_0 --no-mmproj -np 3 \
+      --no-kv-unified -c 24576 --port 8080 &
     go run ./apps/archive -serve 127.0.0.1:7777 -from 1880 -to 1880 &
     for i in 1 2 3; do go run ./apps/archive -join http://127.0.0.1:7777/mcp & done
     open http://127.0.0.1:7777/
 
-[`deploy/`](deploy) runs it on DigitalOcean with a GPU.
+The flags `-from` and `-to` bound the years. Without them, `-serve` replays
+every year from 1878 to 1977. [`deploy/`](deploy) runs the archive on
+DigitalOcean with a GPU, or on a CPU node alone.

@@ -7,8 +7,10 @@ sums against [OEIS A000170](https://oeis.org/A000170).
 
     go run ./apps/queens -n 14 -workers 8                 # in one process
     go run ./apps/queens -serve :7777 -n 15 -workers 0    # serve a job
-    go run ./apps/queens -join http://localhost:7777/mcp  # join it from another process
+    go run ./apps/queens -join http://localhost:7777/mcp  # join from another process
 
+Watch a served job at http://localhost:7777/. Its guarantees are in
+[`.kiro/specs/queens`](../../.kiro/specs/queens).
 [`deploy/`](deploy) runs a job on DigitalOcean Kubernetes.
 
 ## A crash loses no work
@@ -21,26 +23,25 @@ processes. Five seconds in, it kills one process.
     /tmp/queens -join http://localhost:7777/mcp -workers 2 &
     /tmp/queens -join http://localhost:7777/mcp -workers 2 & crash=$!
     sleep 5 && kill -9 $crash
-    wait $space    # 17-queens: 95815104 solutions, 2786 tasks, 75s wall
+    wait $space    # 17-queens: 95815104 solutions, 2786 tasks, about 75 s here
 
-The count still matches A000170. The killed workers' tasks return to the
-space when their leases lapse. After a minute of silence from those
-workers, the coordinator gives their tasks to the workers left. So the job
-takes about a minute longer than the 15 s it takes with no crash. Watch it
-at http://localhost:7777/.
+The count still matches A000170. The farm uses 30-second leases. The
+killed workers' tasks return to the space when their leases lapse. The
+coordinator notices the silence after its one-minute deadline and gives
+their tasks to the workers left. So the job takes about a minute longer
+than the 15 s it takes with no crash.
 
 ## Scaling
 
 18-queens at depth 3 is 3,420 tasks. This run used c-4 nodes with one
 1-CPU pod per worker.
 
-| workers | wall | speedup |
+| workers | wall | speedup over one worker |
 |---|---|---|
-| none (sequential) | 588.4 s | 1.00 |
-| 1 | 581.0 s | 1.01 |
-| 2 | 300.8 s | 1.96 |
-| 4 | 158.7 s | 3.71 |
-| 8 | 83.3 s | 7.06 |
-| 16 | 46.8 s | 12.58 |
+| 1 | 581.0 s | 1.00 |
+| 2 | 300.8 s | 1.93 |
+| 4 | 158.7 s | 3.66 |
+| 8 | 83.3 s | 6.97 |
+| 16 | 46.8 s | 12.41 |
 
 A task's MCP round trips take about 2.7 ms, or 1.5% of the task.
