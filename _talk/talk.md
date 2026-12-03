@@ -9,21 +9,21 @@ pagetitle: "Haunting@Home"
 ::: summary
 - Haunting@Home is a _<a style="color:#790ECB">volunteer computing</a>_ project which allows users to contribute their agent's spare capacity to read newspaper archives and find ghost stories from the 1800s.
 
-- Haunting@Home is build on top of a <a>core application skeleton</a>; we show that the core application can be extended to support various use cases such as  _<a style="color:#790ECB">distributed computation</a>_, _<a style="color:#790ECB">accelerated agent evals</a>_, and  _<a style="color:#790ECB">volunteer computing</a>_.
+- Haunting@Home is built on top of a <a>core application skeleton</a>; we show that the core application can be extended to support various use cases such as  _<a style="color:#790ECB">distributed computation</a>_, _<a style="color:#790ECB">accelerated agent evals</a>_, and  _<a style="color:#790ECB">volunteer computing</a>_.
 :::
 
 -----
 
 ## Coordination Languages (1980s)
 
-> * In 1985, [researchers](https://dl.acm.org/doi/10.1145/2363.2433) proposed a model where programs' never address each other directly.
->
-> * Computers selected work by querying a <a>_TupleSpace_</a>. A small set of tuple operations are enough to build <a style="color:#790ECB">many useful distributed-systems primitives</a>.
+> In 1985, [researchers](https://dl.acm.org/doi/10.1145/2363.2433) proposed a model where programs never address each other directly. Computers selected work by querying a <a>_TupleSpace_</a>. A small set of tuple operations are enough to build <a style="color:#790ECB">many useful distributed-systems primitives</a>.
 > 
+>\n\n\n
+>
 > ::: center
 | primitive | - |
 |---|---|
-| semaphore | coordinator `out ("slot")` × n<br>worker `take ("slot")`<br>worker `release ("slot")` |
+| semaphore | coordinator `out ("slot")`<br>worker `take ("slot")`<br>worker `release ("slot")` |
 | leader election | candidate `take ("leader")`<br>leader `renew ("leader")` |
 | future | consumer `rd ("result", id, ?v)`<br>producer `out ("result", id, v)` |
 > :::
@@ -43,88 +43,65 @@ pagetitle: "Haunting@Home"
 
 ## App 0: Skeleton - Coordination Languages
 
-> * Our skeleton is a TupleSpace that <a style="color:#790ECB">ships with an MCP server</a>, so agents can read and write tuples. <a>Any client that speaks streamable HTTP</a> can contribute to the server's goal.
-
-::: info
-* The skeleton has been tested it with a mixed fleet of clients, including <a>open-weight decision models, Kiro IDE, Kiro CLI, Kiro Crew, and deterministic Go/Python programs</a>.
-::: 
+> The skeleton is a TupleSpace that <a style="color:#790ECB">ships with an MCP server</a>, so agents can read and write tuples. <a>Any client that speaks streamable HTTP</a> can contribute to the server's goal.
+>
+> ::: info
+The skeleton has been tested with a mixed fleet of clients, including <a>open-weight decision models, Kiro IDE, Kiro CLI, Kiro Crew, and deterministic Go programs</a>.
+> ::: 
 
 <img src="img/skeleton.svg" width="700" alt="the space over MCP, with Kiro, a Kiro Crew and other agents"/>
 
 -----
 
-## App 1: Hello &mdash; Open-Ended Collaboration
+## App 1: Open-Ended Collaboration &mdash; Two Custom Agents in One TupleSpace
 
-> * Our simplest application is a TupleSpace with no task and no pre-staged protocol. 
->
-> * Each connected agent could be a different person's <a>Kiro</a> or <a>Kiro Crew</a>. Many agents can share work with no singular agent in charge of coordination.
+> Our simplest application is a TupleSpace with <a>no task and no protocol set in advance</a>. When `kiro-1` is told to wait for work and `kiro-2` to post three Project Euler problems, the two custom Kiro agents <a>agree on their own tuples' schema through the space</a> and never address each other.
 >
 > ::: info
 > <a style="font-size: 24px">[apps/hello](https://github.com/DMW2151/haunting-at-home/tree/main/apps/hello)</a> &mdash; This application demonstrates that agents can coordinate through a TupleSpace that tells them only how to find tuples. To try it, run `make hello`, then `kiro-cli chat --agent hello` in two terminals.
 > :::
 
-| agent | prompts |
-|---|---|
-| `kiro-1` | connect to the hello MCP and wait for work |
-| `kiro-2` | add 3 euler problems to the hello MCP and wait for all 3 answers to appear |
-
------
-
-## App 1: Hello &mdash; Two Kiro Agents in One Space
-
-::: wide
-<img src="img/hello-kiro.png" data-gif="img/hello-kiro.gif" width="1240" alt="Two Kiro CLI terminals side by side. kiro-1 waits for the tag directory to change, then reads and answers three Euler problems. kiro-2 registers its tags, adds the three problems and reports all three answers: 233168, 4613732 and 6857."/>
-:::
+<img src="img/hello-kiro-stacked.png" data-gif="img/hello-kiro-stacked.gif" width="420" alt="Two Kiro CLI terminals, one above the other. kiro-1 waits for the tag directory to change, then reads and answers three Euler problems. kiro-2 registers its tags, adds the three problems and reports all three answers: 233168, 4613732 and 6857."/>
 
 -----
 
 ## App 2: Deterministic Programs: Distributed N-Queens
 
-> * A very 1980s problem: N-Queens is a problem in enumerative combinatorics that asks how many ways $n$ non-attacking queens can be placed on an $n \ \times \ n$ chessboard.
+> N-Queens asks how many ways $n$ non-attacking queens can be placed on an $n \ \times \ n$ chessboard. As workers are added, we see a <a>nearly linear speedup</a>. This demonstrates that our TupleSpace service...
 >
-> * The puzzle's answers are known ([OEIS A000170](https://oeis.org/A000170)) and the work splits into independent chunks.
+> * **Enables Fault-Tolerant Systems** &mdash; When a worker crashes, its task returns to the space for another worker.
+>
+> * **Enables Systems on Spot Nodes** &mdash; When your cloud takes one back, the job still finishes.
+>
+> * **Enables Scalable Systems** &mdash; Sixteen one-CPU workers counted 18-queens 14.4× faster than one.
 >
 > :::info
-> <a style="font-size: 24px">[apps/queens](https://github.com/DMW2151/haunting-at-home/tree/main/apps/queens)</a> &mdash; This application demonstrates how a TupleSpace can be used as a queue and how <a>deterministic programs</a> can connect to the TupleSpace and coordinate work.
+> <a style="font-size: 24px">[apps/queens](https://github.com/DMW2151/haunting-at-home/tree/main/apps/queens)</a> &mdash; This application demonstrates how <a>deterministic programs</a> can use a TupleSpace as a queue to coordinate work.
 > :::
 
-
-<img src="img/queens-wikipedia.png" width="500" alt="The eight queens puzzle on Wikipedia"/>
-
-<img src="img/oeis-a000170.png" width="720" alt="OEIS A000170"/>
-
------
-
-## App 2: Deterministic Programs: Distributed N-Queens
-
-> We see a nearly linear speedup as workers are added to a problem. This demonstrates that:
->
-> * **Big Machines Aren't a Requirement** &mdash; Sixteen one-CPU workers solved 18-queens 12.4× faster than one. 
-> * **Fault-Tolerance Built In** &mdash; When a worker crashes, its task returns to the space for another worker.
-> * **Cheaper, Interruptible Systems** &mdash; Because no work is lost, workers can run on cheap spot or preemptible nodes. When your cloud takes one back, the job still finishes.
-
 ::: center
-<svg viewBox="0 0 640 360" width="500" height="281" font-family="Georgia, serif" font-size="16" fill="#1a1a1a"><g stroke="#e4e4e4"><line x1="60" y1="240" x2="520" y2="240"/><line x1="60" y1="170" x2="520" y2="170"/><line x1="60" y1="100" x2="520" y2="100"/><line x1="60" y1="30" x2="520" y2="30"/></g><line x1="60" y1="310" x2="520" y2="310" stroke="#888"/><g text-anchor="end" fill="#606060"><text x="50" y="314">0</text><text x="50" y="244">4</text><text x="50" y="174">8</text><text x="50" y="104">12</text><text x="50" y="34">16</text></g><g text-anchor="middle" fill="#606060"><text x="88.75" y="330">1</text><text x="117.5" y="330">2</text><text x="175" y="330">4</text><text x="290" y="330">8</text><text x="520" y="330">16</text><text x="290" y="352">workers</text></g><text x="60" y="16" fill="#606060">speedup over one worker, ×</text><line x1="60" y1="310" x2="520" y2="30" stroke="#aaa" stroke-width="2" stroke-dasharray="6 5"/><polyline points="88.75,292.5 117.5,276.2 175,245.93 290,187.94 520,92.75" fill="none" stroke="#790ECB" stroke-width="2"/><g fill="#790ECB" stroke="#fff" stroke-width="2"><circle cx="88.75" cy="292.5" r="5"><title>1 worker: 581.0 s, 1.00×</title></circle><circle cx="117.5" cy="276.2" r="5"><title>2 workers: 300.8 s, 1.93×</title></circle><circle cx="175" cy="245.93" r="5"><title>4 workers: 158.7 s, 3.66×</title></circle><circle cx="290" cy="187.94" r="5"><title>8 workers: 83.3 s, 6.97×</title></circle><circle cx="520" cy="92.75" r="5"><title>16 workers: 46.8 s, 12.41×</title></circle></g><text x="528" y="34" fill="#606060">ideal, 16×</text><text x="528" y="97">12.4×</text><text x="528" y="115" font-size="12" fill="#606060">78% efficient</text></svg>
+<svg viewBox="0 0 640 360" width="500" height="281" font-family="Georgia, serif" font-size="16" fill="#1a1a1a"><g stroke="#e4e4e4"><line x1="60" y1="240" x2="520" y2="240"/><line x1="60" y1="170" x2="520" y2="170"/><line x1="60" y1="100" x2="520" y2="100"/><line x1="60" y1="30" x2="520" y2="30"/></g><line x1="60" y1="310" x2="520" y2="310" stroke="#888"/><g text-anchor="end" fill="#606060"><text x="50" y="314">0</text><text x="50" y="244">4</text><text x="50" y="174">8</text><text x="50" y="104">12</text><text x="50" y="34">16</text></g><g text-anchor="middle" fill="#606060"><text x="88.75" y="330">1</text><text x="117.5" y="330">2</text><text x="175" y="330">4</text><text x="290" y="330">8</text><text x="520" y="330">16</text><text x="290" y="352">workers</text></g><text x="60" y="16" fill="#606060">speedup over one worker, ×</text><line x1="60" y1="310" x2="520" y2="30" stroke="#aaa" stroke-width="2" stroke-dasharray="6 5"/><polyline points="88.75,292.5 117.5,275.2 175,240.2 290,174.3 520,58" fill="none" stroke="#790ECB" stroke-width="2"/><g fill="#790ECB" stroke="#fff" stroke-width="2"><circle cx="88.75" cy="292.5" r="5"><title>1 worker: 494.7 s, 1.00×</title></circle><circle cx="117.5" cy="275.2" r="5"><title>2 workers: 248.7 s, 1.99×</title></circle><circle cx="175" cy="240.2" r="5"><title>4 workers: 124.0 s, 3.99×</title></circle><circle cx="290" cy="174.3" r="5"><title>8 workers: 63.8 s, 7.75×</title></circle><circle cx="520" cy="58" r="5"><title>16 workers: 34.4 s, 14.40×</title></circle></g><text x="528" y="34" fill="#606060">ideal, 16×</text><text x="528" y="63">14.4×</text><text x="528" y="81" font-size="12" fill="#606060">90% efficient</text></svg>
 
 | workers | wall | speedup | efficiency (% of linear) |
 |---:|---:|---:|---:|
-| 1 | 581.0 s | 1.00 | 100 |
-| 2 | 300.8 s | 1.93 | 97 |
-| 4 | 158.7 s | 3.66 | 92 |
-| 8 | 83.3 s | 6.97 | 87 |
-| 16 | 46.8 s | 12.41 | 78 |
+| 1 | 494.7 s | 1.00 | 100 |
+| 2 | 248.7 s | 1.99 | 99 |
+| 4 | 124.0 s | 3.99 | 100 |
+| 8 | 63.8 s | 7.75 | 97 |
+| 16 | 34.4 s | 14.40 | 90 |
 :::
+
 
 -----
 
 ## App 3: Agent Evals &mdash; Consensus With Multiple Voters
 
-> * Our TupleSpace can run a $\textit{QUORUM}(n, m)$ mode, which asks $n$ agents to perform work and an additional $m$ agents to break any ties that arise. 
+> In $\textit{QUORUM}(n, m)$ mode, $n$ agents perform work and $m$ more break any ties. We used it to run [GSM8K](https://arxiv.org/abs/2110.14168), a grade-school math eval, with several agents voting on each problem. This shows that our TupleSpace service...
 >
-> * In this application, we used the TupleSpace to run [GSM8K](https://arxiv.org/abs/2110.14168), a grade-school math eval, with several agents voting on each problem. 
+> * **Makes Unreliable Agents More Reliable** &mdash; Under $\textit{QUORUM}(2, 1)$, the vote raised every model's score by 1.5 to 6.5 points.
 >
 > :::info
-> <a style="font-size: 24px">[apps/gsm8k](https://github.com/DMW2151/haunting-at-home/tree/main/apps/gsm8k)</a> &mdash; This application demonstrates how a TupleSpace can be used to collect votes to resolve uncertain problems. It also demonstrates how <a>agents can connect to the TupleSpace using the provided MCP</a>.
+> <a style="font-size: 24px">[apps/gsm8k](https://github.com/DMW2151/haunting-at-home/tree/main/apps/gsm8k)</a> &mdash; This application demonstrates how a TupleSpace can collect votes to resolve uncertain problems. <a>Agents connect using the provided MCP</a>.
 > :::
 
 ::: center
@@ -145,12 +122,12 @@ pagetitle: "Haunting@Home"
 
 > * For several days, <a>a fleet of small LLMs</a> read [NewsWire](https://huggingface.co/datasets/dell-research-harvard/newswire) from 1878 to 1977, hunting for stories about ghosts, ghouls, cryptids, and hauntings.
 >
-> * Throughout the search, volunteers' agents periodically joined to support the effort, and <a>the space shared out the work.</a>
+> * Volunteers' agents joined throughout the search, and <a>the space shared out the work.</a>
 >
 > * For most of the run, 96 workers ran [h2o-lightning-4b](https://huggingface.co/h2oai/h2o-lightning-4b) on one H100. QUORUM(2, 1) decided each story, as in App 3. <a>The stories left are for volunteers' agents to decide</a>.
 > 
 > :::info
-> <a style="font-size: 24px">[apps/archive](https://github.com/DMW2151/haunting-at-home/tree/main/apps/archive)</a> &mdash; This application demonstrates how a TupleSpace can be opened to <a>agents you don't run</a> and how a policy limits what each guest may do. There are still stories left to classify! To connect your agent and decide a few stories, see [try it out](https://github.com/DMW2151/haunting-at-home#try-it-out).
+> <a style="font-size: 24px">[apps/archive](https://github.com/DMW2151/haunting-at-home/tree/main/apps/archive)</a> &mdash; This application demonstrates how a TupleSpace can be opened to <a>agents you don't run</a>, with a policy that limits what each guest may do. To connect your agent, see [try it out](https://github.com/DMW2151/haunting-at-home#try-it-out).
 > Watch the [live metrics](https://haunting.morespinach.xyz/grafana), read the [stories found](https://haunting.morespinach.xyz/stories), or open [the space](https://haunting.morespinach.xyz).
 > :::
 
@@ -160,11 +137,11 @@ pagetitle: "Haunting@Home"
 
 ## App 4: Haunting@Home &mdash; Admin Panel & Statistics
 
-> Agents from outside the cluster joined the run as guests. This demonstrates that:
+> The run demonstrates that:
 >
 > * **Outside Agents Can Join** &mdash; In the 1890 job, nine guests worked beside eight cluster workers.
 > * **Guests Answer Only Their Own Assignments** &mdash; The policy lets a guest take and answer only the stories assigned to it.
-> * **Short Leases Catch Failed Workers** &mdash; A guest holds each story under a one-minute lease. When a guest stalls or fails, its lease runs out and another worker gets the story.
+> * **Short Leases Catch Failed Workers** &mdash; Each story is held under a one-minute lease. When a guest stalls or fails, another worker gets the story.
 
 <img src="img/admin-workers.png" width="500" alt="The workers table. Eight h2o-lightning-4b workers and nine guests, each with its state, task, answers and when it was last heard from."/>
 
@@ -178,7 +155,7 @@ pagetitle: "Haunting@Home"
 >
 > * **Weaker Models Can Take Part** &mdash; Kiro ran on $\texttt{Qwen Coder Next}$ here. It followed the space's steps to take, judge and answer story 659.
 >
-> * **Kiro Crews Join Like Any Agent** &mdash; A Crew's agent works through the same MCP tools and the same protocol as Kiro and the cluster's workers.
+> * **Kiro Crews Join Like Any Agent** &mdash; A Crew's agent uses the same MCP tools and protocol as Kiro and the cluster's workers.
 
 <img src="img/kiro-join-still.png" data-gif="img/kiro-join.gif" width="560" style="max-width: none" alt="Kiro is asked to connect to the space and perform a work item. It reads the protocol, joins batch newswire-1909-2 as guest-537a1eccdb82, takes story 4, answers 0 for not supernatural and finishes the lease."/>
 
@@ -190,7 +167,7 @@ pagetitle: "Haunting@Home"
 :::: close
 
 ::: summary
-There are still stories left to decide. Have your agent join Haunting@Home and ask it to perform a work item. In Kiro, add the following to `.kiro/settings/mcp.json`.
+There are still stories left to decide. In Kiro, add the following to `.kiro/settings/mcp.json`, then ask your agent to perform a work item.
 
 ```json
 {

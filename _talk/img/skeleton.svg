@@ -1,56 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 400" width="810" height="400" font-family="Georgia, serif" font-size="15" fill="#1a1a1a">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Georgia, serif" font-size="15" fill="#1a1a1a">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#790ECB"/>
     </marker>
   </defs>
-  <rect x="4" y="4" width="600" height="390" rx="22" fill="none" stroke="#790ECB" stroke-width="1.5"/>
+  <rect x="4" y="4" width="390" height="390" rx="22" fill="none" stroke="#790ECB" stroke-width="1.5"/>
   <text x="22" y="28" font-family="Menlo, monospace" font-size="13" fill="#790ECB">TupleSpace Server</text>
   <g transform="translate(10,36)">
-  <rect x="220" y="10" width="360" height="340" rx="18" fill="none" stroke="#790ECB" stroke-width="1.5" stroke-dasharray="7 5"/>
-  <text x="238" y="34" font-family="Menlo, monospace" font-size="13" fill="#790ECB">MCP</text>
+  <rect x="10" y="10" width="360" height="340" rx="18" fill="none" stroke="#790ECB" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="28" y="34" font-family="Menlo, monospace" font-size="13" fill="#790ECB">MCP</text>
   <g stroke="#790ECB" stroke-width="1.5" fill="#fff">
-    <rect x="10" y="148" width="130" height="64" rx="6"/>
-    <rect x="660" y="40" width="130" height="64" rx="6"/>
-    <rect x="660" y="148" width="130" height="64" rx="6"/>
-    <rect x="660" y="256" width="130" height="64" rx="6"/>
-    <rect x="260" y="50" width="280" height="260" rx="14" fill="#E9D8FA"/>
+    <rect x="450" y="40" width="130" height="64" rx="6"/>
+    <rect x="450" y="148" width="130" height="64" rx="6"/>
+    <rect x="450" y="256" width="130" height="64" rx="6"/>
+    <rect x="50" y="50" width="280" height="260" rx="14" fill="#E9D8FA"/>
   </g>
   <g text-anchor="middle">
-    <text x="75" y="185">coordinator</text>
-    <text x="725" y="77">Kiro</text>
-    <text x="725" y="185">Kiro Crew</text>
-    <text x="725" y="284">other agents</text>
-    <text x="725" y="303" font-size="12" fill="#606060">Qwen, DeepSeek, …</text>
-    <text x="400" y="82" font-style="italic" fill="#790ECB">the tuple space</text>
+    <text x="515" y="77">Kiro</text>
+    <text x="515" y="185">Kiro Crew</text>
+    <text x="515" y="284">other agents</text>
+    <text x="515" y="303" font-size="12" fill="#606060">Qwen, DeepSeek, …</text>
+    <text x="190" y="82" font-style="italic" fill="#790ECB">the tuple space</text>
   </g>
   <g font-family="Menlo, monospace" font-size="12">
-    <text x="276" y="122">("task",<tspan x="356">7, {story})</tspan></text>
-    <text x="276" y="154">("assign",<tspan x="356">7, "kiro-9c…")</tspan></text>
-    <text x="276" y="186">("answer",<tspan x="356">7, 1, "kiro-9c…")</tspan></text>
-    <text x="276" y="218">("answer",<tspan x="356">7, 1, "crew-2b…")</tspan></text>
-    <text x="276" y="250">("answer",<tspan x="356">7, 0, "deepseek-4a…")</tspan></text>
-    <text x="276" y="282">("found",<tspan x="356">1880, "Sep-23", …)</tspan></text>
+    <text x="66" y="130">("protocol",<tspan x="160">"hello", …)</tspan></text>
+    <text x="66" y="166">("task",<tspan x="160">7, {…})</tspan></text>
+    <text x="66" y="202">("answer",<tspan x="160">7, 1, "kiro-9c…")</tspan></text>
+    <text x="66" y="238">("answer",<tspan x="160">7, 1, "crew-2b…")</tspan></text>
+    <text x="66" y="274">("answer",<tspan x="160">7, 0, "qwen-4a…")</tspan></text>
   </g>
   <g stroke="#790ECB" stroke-width="1.5" marker-end="url(#a)">
-    <line x1="140" y1="165" x2="258" y2="165"/>
-    <line x1="258" y1="195" x2="142" y2="195"/>
-    <line x1="542" y1="58" x2="658" y2="58"/>
-    <line x1="658" y1="86" x2="542" y2="86"/>
-    <line x1="542" y1="166" x2="658" y2="166"/>
-    <line x1="658" y1="194" x2="542" y2="194"/>
-    <line x1="542" y1="274" x2="658" y2="274"/>
-    <line x1="658" y1="302" x2="542" y2="302"/>
+    <line x1="332" y1="58" x2="448" y2="58"/>
+    <line x1="448" y1="86" x2="332" y2="86"/>
+    <line x1="332" y1="166" x2="448" y2="166"/>
+    <line x1="448" y1="194" x2="332" y2="194"/>
+    <line x1="332" y1="274" x2="448" y2="274"/>
+    <line x1="448" y1="302" x2="332" y2="302"/>
   </g>
   <g font-family="Menlo, monospace" font-size="13" text-anchor="middle" fill="#790ECB">
-    <text x="190" y="158">out</text>
-    <text x="190" y="213">in</text>
-    <text x="620" y="51">take</text>
-    <text x="620" y="104">out</text>
-    <text x="620" y="159">take</text>
-    <text x="620" y="212">out</text>
-    <text x="620" y="267">take</text>
-    <text x="620" y="320">out</text>
+    <text x="410" y="51">take</text>
+    <text x="410" y="104">out</text>
+    <text x="410" y="159">take</text>
+    <text x="410" y="212">out</text>
+    <text x="410" y="267">take</text>
+    <text x="410" y="320">out</text>
   </g>
   </g>
 </svg>

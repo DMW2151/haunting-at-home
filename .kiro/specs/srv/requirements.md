@@ -54,9 +54,9 @@ this package, but it has its own spec in `.kiro/specs/quorum/`.
 
 #### Acceptance Criteria
 
-1. WHEN a request carries `Authorization: Bearer <token>` with a Token that the Policy grants, THE MCP_Server SHALL send its Calls through the Guard as the Name and Role of the Token.
-2. WHEN a request carries no Token, THE MCP_Server SHALL treat its Caller as a Guest if the Policy has a guest Role. Otherwise it SHALL deny the request.
-3. IF a request carries a Token that the Policy does not grant, THEN THE MCP_Server SHALL deny it.
+1. WHEN a request has `Authorization: Bearer <token>` with a Token that the Policy grants, THE MCP_Server SHALL send its Calls through the Guard as the Name and Role of the Token.
+2. WHEN a request has no Token, THE MCP_Server SHALL treat its Caller as a Guest if the Policy has a guest Role. Otherwise it SHALL deny the request.
+3. IF a request has a Token that the Policy does not grant, THEN THE MCP_Server SHALL deny it.
 4. THE MCP_Server SHALL answer the whoami tool with the Name and Role of the Caller.
 5. WHERE no Policy is given, THE MCP_Server SHALL serve the Space open.
 

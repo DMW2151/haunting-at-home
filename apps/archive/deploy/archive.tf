@@ -12,7 +12,7 @@ locals {
     token = random_password.cpu_worker[i].result
   }]
   # Each set of workers is a StatefulSet that asks its own llama-server. A
-  # CPU node judges a story in minutes, not seconds.
+  # CPU node takes minutes to judge a story.
   fleets = {
     worker       = { replicas = var.workers, llama = "llama", timeout = "90s" }
     "worker-cpu" = { replicas = var.cpu_workers, llama = "llama-cpu", timeout = "10m" }
@@ -365,7 +365,7 @@ resource "kubernetes_deployment_v1" "llama_cpu" {
             name       = "cache"
             mount_path = "/cache"
           }
-          # The node's 4 vCPUs. The model and its slots take about 4 GB.
+          # The node has 4 vCPUs. The model and its slots take about 4 GB.
           resources {
             requests = { cpu = "3", memory = "5Gi" }
           }

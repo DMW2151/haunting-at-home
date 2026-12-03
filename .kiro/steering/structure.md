@@ -36,8 +36,8 @@ inclusion: always
     but may not out, in or take it. A guest may not `in` the directory.
     Everything else is allowed. `.kiro/agents/hello.json` is a Kiro CLI
     agent in it.
-  - `queens` counts N-Queens solutions on the farm. `deploy/` runs it on
-    DigitalOcean Kubernetes.
+  - `queens` counts N-Queens solutions on the farm. `deploy/` measures how it
+    scales on two droplets.
   - `gsm8k` runs GSM8K under QUORUM(n, m) with Ollama workers and grades
     each answer by its final number. `deploy/` runs it on DigitalOcean GPU
     nodes.

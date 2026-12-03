@@ -199,8 +199,8 @@ func eval(
 		// The first to fail stops the other, which would wait for it.
 		g, ctx := errgroup.WithContext(ctx)
 		g.Go(func() error {
-			// The names seed the samples, so keep them. Recorded runs then
-			// reproduce.
+			// The names seed the samples, so a recorded run reproduces
+			// only with the same names.
 			if err := work(ctx, s, lm, q, "crew", workers); err != nil {
 				return fmt.Errorf("gsm8k: %w", err)
 			}

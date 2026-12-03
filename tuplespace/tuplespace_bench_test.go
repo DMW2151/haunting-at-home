@@ -104,7 +104,7 @@ func BenchmarkRenew(b *testing.B) {
 }
 
 // BenchmarkParallelPipeline writes and removes unique tuples from parallel
-// goroutines. It measures lock and wakeup contention, not scans.
+// goroutines. It measures the contention for the lock and for wakeups.
 func BenchmarkParallelPipeline(b *testing.B) {
 	s := New()
 	var id atomic.Int64

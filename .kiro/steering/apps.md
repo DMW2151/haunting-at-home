@@ -17,8 +17,9 @@ An app is the visible use of the space. Each app has its own folder in
 - The other `.go` files have the tasks, the work function and the outputs.
 - The `*_test.go` files have a test for each requirement of the spec.
 - `README.md` says what the app does and how to run it locally.
-- `deploy/` has Terraform, if the app runs on a cluster. Its `README.md`
-  says what it creates, what it costs and how to destroy it.
+- `deploy/` runs the app on DigitalOcean, with Terraform for a cluster or
+  a `doctl` script for droplets. Its `README.md` says what it creates,
+  what it costs and how it is destroyed.
 
 ## Building on the server
 
@@ -56,4 +57,4 @@ An app is the visible use of the space. Each app has its own folder in
    `design.md`.
 2. Write the code and its tests together.
 3. Run `make full`.
-4. Add `deploy/` only if the app runs on a cluster.
+4. Add `deploy/` only if the app runs on more than one machine.

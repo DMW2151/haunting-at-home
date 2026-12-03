@@ -1,7 +1,7 @@
 # .kiro
 
 This folder is Kiro's configuration for Haunting@Home, a Kiroween 2026
-Skeleton Crew entry. It holds rules only, and no history.
+Skeleton Crew entry. It holds only rules.
 
 | Path | What it is |
 |---|---|

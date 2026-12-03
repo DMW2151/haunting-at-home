@@ -77,7 +77,7 @@ type reply struct {
 }
 
 // fakeOllama serves /api/chat as Ollama does and returns a model that asks
-// it. answer is called with each request, the seed it carries and its
+// it. answer is called with each request, its seed and its
 // question, and it may block until the request's context is done.
 func fakeOllama(
 	t *testing.T, answer func(r *http.Request, seed int, question string) reply,

@@ -4,8 +4,7 @@ inclusion: always
 
 # Testing
 
-Code without a rigorous test is removed, not kept for later. State a
-guarantee, then prove it. Where you can, prove it with a rapid property
+Remove code that has no rigorous test. State a guarantee, then prove it. Where you can, prove it with a rapid property
 instead of many examples. Keep tests short. Each test covers one
 requirement, has a one-line doc comment and makes only the assertions that
 requirement needs.

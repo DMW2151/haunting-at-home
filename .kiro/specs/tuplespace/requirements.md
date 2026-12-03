@@ -198,4 +198,4 @@ the boundary, through a Guard. Code in the process of the Space is trusted.
 
 1. THE Policy SHALL give each limit that a Role leaves zero its default. The defaults are 10 calls a second, a burst of twice the rate and at least 1, Leases of a minute, and Tuples of 64 KiB.
 2. THE Policy SHALL refuse to grant a Token whose sum is not a SHA-256 in hex, or whose Role the Policy lacks.
-3. WHEN a request carries a Token that the Policy grants, THE Policy SHALL admit it as the Name and Role of the Token.
+3. WHEN a request has a Token that the Policy grants, THE Policy SHALL admit it as the Name and Role of the Token.

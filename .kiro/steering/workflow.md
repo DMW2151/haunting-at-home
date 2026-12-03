@@ -4,8 +4,8 @@ inclusion: always
 
 # Workflow
 
-Work in small steps. Finish each step. The user often stops to refine one
-piece. Follow that.
+Work in small steps and finish each one. When the user stops to refine
+one piece, work on that piece.
 
 ## Specs
 
@@ -21,7 +21,7 @@ piece. Follow that.
   successors do, and the reason for each deviation.
 - Kiro writes `tasks.md` to plan a spec. No task is optional (`*`), and
   each task leaves the tree green. Delete `tasks.md` when its tasks are
-  done, because `.kiro` holds rules and not history.
+  done, because `.kiro` holds only rules.
 
 ## Checks
 

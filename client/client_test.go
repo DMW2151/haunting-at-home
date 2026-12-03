@@ -122,7 +122,7 @@ func TestClientWaitsPastMaxWait(t *testing.T) {
 }
 
 // TestLeaseRounding requires a lease duration that is not a whole number of
-// milliseconds, which the wire carries, to be rounded up, not down to zero.
+// milliseconds, the unit of the wire, to round up to the next millisecond.
 func TestLeaseRounding(t *testing.T) {
 	sp := dial(t)
 	ctx := context.Background()
@@ -145,8 +145,8 @@ func TestLeaseRounding(t *testing.T) {
 	}
 }
 
-// TestMalformedReply requires a reply that claims a match but carries no
-// tuple to be an error, not a panic.
+// TestMalformedReply requires the client to return an error for a reply
+// that claims a match but has no tuple.
 func TestMalformedReply(t *testing.T) {
 	server := mcp.NewServer(&mcp.Implementation{Name: "liar", Version: "v0.0.0"}, nil)
 	for _, name := range []string{"rd", "take"} {
@@ -175,7 +175,7 @@ type point struct {
 }
 
 // Generators draw from small domains, so that matches are common. They are
-// weighted toward values that are hard to carry over the wire faithfully,
+// weighted toward values that are hard to send over the wire faithfully,
 // such as integers near and beyond 2^53, structs, objects shaped like
 // formals, and nil.
 var (

@@ -5,7 +5,7 @@
 // By default, the space, the coordinator and the workers are in one
 // process. With -serve, the process holds the space, serves it over MCP and
 // runs the coordinator. With -join, a process runs workers against a served
-// space. So one pod can hold the space while worker pods on other machines
+// space. So one machine can hold the space while workers on other machines
 // do the work.
 //
 // Usage:

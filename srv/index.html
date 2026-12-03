@@ -356,7 +356,7 @@ async function poll() {
       if (cs.length < 5000) break;
     }
   } catch (e) {
-    // The space is away. The page tries again on the next poll.
+    // The space did not answer. The page tries again on the next poll.
   }
   if (Date.now() - last > 250) { render(); last = Date.now(); }
   setTimeout(poll, 300);

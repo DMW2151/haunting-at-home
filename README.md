@@ -120,7 +120,7 @@ tools. The space's roles decide which tuples the agent may touch.
 
 ## What a space can do
 
-- **Spread work.** Sixteen one-CPU workers counted 18-queens 12.4× faster
+- **Spread work.** Sixteen one-CPU workers counted 18-queens 14.4× faster
   than one. A killed worker loses no work, as the
   [crash demo](apps/queens/README.md#a-crash-loses-no-work) shows.
 - **Decide by vote.** QUORUM(2, 1) raised the GSM8K score of each of five
@@ -172,7 +172,7 @@ Apple M1, the space handles about 1.6M operations a second in process and
 | [`gsm8k`](apps/gsm8k) | Ollama | [spec](.kiro/specs/gsm8k) |
 | [`archive`](apps/archive) | llama.cpp, a GPU | [spec](.kiro/specs/archive) |
 
-The `deploy/` folders run the larger apps on DigitalOcean with Terraform.
+The `deploy/` folders run the larger apps on DigitalOcean.
 
 ## How Kiro built it
 

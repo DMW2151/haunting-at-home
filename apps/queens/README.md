@@ -11,7 +11,7 @@ sums against [OEIS A000170](https://oeis.org/A000170).
 
 Watch a served job at http://localhost:7777/. Its guarantees are in
 [`.kiro/specs/queens`](../../.kiro/specs/queens).
-[`deploy/`](deploy) runs a job on DigitalOcean Kubernetes.
+[`deploy/`](deploy) measures how a job scales on two droplets.
 
 ## A crash loses no work
 
@@ -33,15 +33,14 @@ than the 15 s it takes with no crash.
 
 ## Scaling
 
-18-queens at depth 3 is 3,420 tasks. This run used c-4 nodes with one
-1-CPU pod per worker.
+18-queens at depth 3 is 3,420 tasks. The space ran on a `c-2` droplet.
+The workers ran on a `c-32` droplet, each in its own cgroup with one CPU,
+on every second CPU. [`deploy/scale.sh`](deploy/scale.sh) runs it.
 
-| workers | wall | speedup over one worker |
-|---|---|---|
-| 1 | 581.0 s | 1.00 |
-| 2 | 300.8 s | 1.93 |
-| 4 | 158.7 s | 3.66 |
-| 8 | 83.3 s | 6.97 |
-| 16 | 46.8 s | 12.41 |
-
-A task's MCP round trips take about 2.7 ms, or 1.5% of the task.
+| workers | wall | speedup over one worker | efficiency |
+|---|---|---|---|
+| 1 | 494.7 s | 1.00 | 100% |
+| 2 | 248.7 s | 1.99 | 99% |
+| 4 | 124.0 s | 3.99 | 100% |
+| 8 | 63.8 s | 7.75 | 97% |
+| 16 | 34.4 s | 14.40 | 90% |

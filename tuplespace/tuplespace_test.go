@@ -498,11 +498,11 @@ var (
 // machine is a model of a Space. It holds the stored tuples in arrival
 // order, matched with oracleMatch. It also holds the live leases, every
 // lease issued, and counts of the tuples written and of those removed by In
-// or Finish. Tuples carry their arrival
-// number as field 0, so sorting restores a returned tuple's place. Its
-// exported methods are the actions of [TestStateMachine]. Each draws all it
-// needs before changing anything, since rapid abandons an action whose draw
-// fails, such as a filter that finds no value.
+// or Finish. Each tuple holds its arrival number as field 0, so sorting
+// restores a returned tuple's place. Its exported methods are the actions
+// of [TestStateMachine]. Each draws all it needs before changing anything,
+// since rapid abandons an action whose draw fails, such as a filter that
+// finds no value.
 type machine struct {
 	s             *Space
 	stored        []Tuple

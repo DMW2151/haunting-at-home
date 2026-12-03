@@ -298,7 +298,7 @@
       font-size: 18px;
     }
     thead { border-bottom: 1px solid var(--kiro); }
-    col { width: auto !important; } /* Columns fit their content, not pandoc's shares. */
+    col { width: auto !important; } /* Columns fit their content instead of pandoc's widths. */
     th { text-align: left; }
     td:first-child, td:first-child code { white-space: nowrap; } /* A row's name stays on one line. */
     th, td { padding: 0.25rem 1rem 0.25rem 0; }
@@ -409,7 +409,7 @@
 computing</a></em> project which allows users to contribute their
 agent’s spare capacity to read newspaper archives and find ghost stories
 from the 1800s.</p></li>
-<li><p>Haunting@Home is build on top of a <a>core application
+<li><p>Haunting@Home is built on top of a <a>core application
 skeleton</a>; we show that the core application can be extended to
 support various use cases such as
 <em><a style="color:#790ECB">distributed computation</a></em>,
@@ -421,15 +421,12 @@ support various use cases such as
 <h2 id="coordination-languages-1980s">Coordination Languages
 (1980s)</h2>
 <blockquote>
-<ul>
-<li><p>In 1985, <a
+<p>In 1985, <a
 href="https://dl.acm.org/doi/10.1145/2363.2433">researchers</a> proposed
-a model where programs’ never address each other directly.</p></li>
-<li><p>Computers selected work by querying a <a><em>TupleSpace</em></a>.
-A small set of tuple operations are enough to build
-<a style="color:#790ECB">many useful distributed-systems
-primitives</a>.</p></li>
-</ul>
+a model where programs never address each other directly. Computers
+selected work by querying a <a><em>TupleSpace</em></a>. A small set of
+tuple operations are enough to build <a style="color:#790ECB">many
+useful distributed-systems primitives</a>.</p>
 <div class="center">
 <table>
 <colgroup>
@@ -445,7 +442,7 @@ primitives</a>.</p></li>
 <tbody>
 <tr>
 <td>semaphore</td>
-<td>coordinator <code>out ("slot")</code> × n<br>worker
+<td>coordinator <code>out ("slot")</code><br>worker
 <code>take ("slot")</code><br>worker <code>release ("slot")</code></td>
 </tr>
 <tr>
@@ -498,32 +495,26 @@ gone<br><code>release</code> or an expired lease puts it back</td>
 <h2 id="app-0-skeleton---coordination-languages">App 0: Skeleton -
 Coordination Languages</h2>
 <blockquote>
-<ul>
-<li>Our skeleton is a TupleSpace that <a style="color:#790ECB">ships
-with an MCP server</a>, so agents can read and write tuples. <a>Any
-client that speaks streamable HTTP</a> can contribute to the server’s
-goal.</li>
-</ul>
-</blockquote>
+<p>The skeleton is a TupleSpace that <a style="color:#790ECB">ships with
+an MCP server</a>, so agents can read and write tuples. <a>Any client
+that speaks streamable HTTP</a> can contribute to the server’s goal.</p>
 <div class="info">
-<ul>
-<li>The skeleton has been tested it with a mixed fleet of clients,
-including <a>open-weight decision models, Kiro IDE, Kiro CLI, Kiro Crew,
-and deterministic Go/Python programs</a>.</li>
-</ul>
+<p>The skeleton has been tested with a mixed fleet of clients, including
+<a>open-weight decision models, Kiro IDE, Kiro CLI, Kiro Crew, and
+deterministic Go programs</a>.</p>
 </div>
+</blockquote>
 <p><img src="img/skeleton.svg" width="700" alt="the space over MCP, with Kiro, a Kiro Crew and other agents"/></p>
 <hr />
-<h2 id="app-1-hello-open-ended-collaboration">App 1: Hello — Open-Ended
-Collaboration</h2>
+<h2
+id="app-1-open-ended-collaboration-two-custom-agents-in-one-tuplespace">App
+1: Open-Ended Collaboration — Two Custom Agents in One TupleSpace</h2>
 <blockquote>
-<ul>
-<li><p>Our simplest application is a TupleSpace with no task and no
-pre-staged protocol.</p></li>
-<li><p>Each connected agent could be a different person’s <a>Kiro</a> or
-<a>Kiro Crew</a>. Many agents can share work with no singular agent in
-charge of coordination.</p></li>
-</ul>
+<p>Our simplest application is a TupleSpace with <a>no task and no
+protocol set in advance</a>. When <code>kiro-1</code> is told to wait
+for work and <code>kiro-2</code> to post three Project Euler problems,
+the two custom Kiro agents <a>agree on their own tuples’ schema through
+the space</a> and never address each other.</p>
 <div class="info">
 <p><a style="font-size: 24px"><a
 href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/hello">apps/hello</a></a>
@@ -533,102 +524,58 @@ TupleSpace that tells them only how to find tuples. To try it, run
 in two terminals.</p>
 </div>
 </blockquote>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th>agent</th>
-<th>prompts</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>kiro-1</code></td>
-<td>connect to the hello MCP and wait for work</td>
-</tr>
-<tr>
-<td><code>kiro-2</code></td>
-<td>add 3 euler problems to the hello MCP and wait for all 3 answers to
-appear</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="app-1-hello-two-kiro-agents-in-one-space">App 1: Hello — Two
-Kiro Agents in One Space</h2>
-<div class="wide">
-<p><img src="img/hello-kiro.png" data-gif="img/hello-kiro.gif" width="1240" alt="Two Kiro CLI terminals side by side. kiro-1 waits for the tag directory to change, then reads and answers three Euler problems. kiro-2 registers its tags, adds the three problems and reports all three answers: 233168, 4613732 and 6857."/></p>
-</div>
+<p><img src="img/hello-kiro-stacked.png" data-gif="img/hello-kiro-stacked.gif" width="420" alt="Two Kiro CLI terminals, one above the other. kiro-1 waits for the tag directory to change, then reads and answers three Euler problems. kiro-2 registers its tags, adds the three problems and reports all three answers: 233168, 4613732 and 6857."/></p>
 <hr />
 <h2 id="app-2-deterministic-programs-distributed-n-queens">App 2:
 Deterministic Programs: Distributed N-Queens</h2>
 <blockquote>
-<ul>
-<li><p>A very 1980s problem: N-Queens is a problem in enumerative
-combinatorics that asks how many ways
+<p>N-Queens asks how many ways
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 non-attacking queens can be placed on an
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mspace width="0.222em"></mspace><mo>×</mo><mspace width="0.222em"></mspace><mi>n</mi></mrow><annotation encoding="application/x-tex">n \ \times \ n</annotation></semantics></math>
-chessboard.</p></li>
-<li><p>The puzzle’s answers are known (<a
-href="https://oeis.org/A000170">OEIS A000170</a>) and the work splits
-into independent chunks.</p></li>
+chessboard. As workers are added, we see a <a>nearly linear speedup</a>.
+This demonstrates that our TupleSpace service…</p>
+<ul>
+<li><p><strong>Enables Fault-Tolerant Systems</strong> — When a worker
+crashes, its task returns to the space for another worker.</p></li>
+<li><p><strong>Enables Systems on Spot Nodes</strong> — When your cloud
+takes one back, the job still finishes.</p></li>
+<li><p><strong>Enables Scalable Systems</strong> — Sixteen one-CPU
+workers counted 18-queens 14.4× faster than one.</p></li>
 </ul>
 <div class="info">
 <p><a style="font-size: 24px"><a
 href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/queens">apps/queens</a></a>
-— This application demonstrates how a TupleSpace can be used as a queue
-and how <a>deterministic programs</a> can connect to the TupleSpace and
-coordinate work.</p>
+— This application demonstrates how <a>deterministic programs</a> can
+use a TupleSpace as a queue to coordinate work.</p>
 </div>
-</blockquote>
-<p><img src="img/queens-wikipedia.png" width="500" alt="The eight queens puzzle on Wikipedia"/></p>
-<p><img src="img/oeis-a000170.png" width="720" alt="OEIS A000170"/></p>
-<hr />
-<h2 id="app-2-deterministic-programs-distributed-n-queens-1">App 2:
-Deterministic Programs: Distributed N-Queens</h2>
-<blockquote>
-<p>We see a nearly linear speedup as workers are added to a problem.
-This demonstrates that:</p>
-<ul>
-<li><strong>Big Machines Aren’t a Requirement</strong> — Sixteen one-CPU
-workers solved 18-queens 12.4× faster than one.</li>
-<li><strong>Fault-Tolerance Built In</strong> — When a worker crashes,
-its task returns to the space for another worker.</li>
-<li><strong>Cheaper, Interruptible Systems</strong> — Because no work is
-lost, workers can run on cheap spot or preemptible nodes. When your
-cloud takes one back, the job still finishes.</li>
-</ul>
 </blockquote>
 <div class="center">
 <svg viewBox="0 0 640 360" width="500" height="281" font-family="Georgia, serif" font-size="16" fill="#1a1a1a">
 <g stroke="#e4e4e4"><line x1="60" y1="240" x2="520" y2="240"/><line x1="60" y1="170" x2="520" y2="170"/><line x1="60" y1="100" x2="520" y2="100"/><line x1="60" y1="30" x2="520" y2="30"/></g><line x1="60" y1="310" x2="520" y2="310" stroke="#888"/><g text-anchor="end" fill="#606060"><text x="50" y="314">0</text><text x="50" y="244">4</text><text x="50" y="174">8</text><text x="50" y="104">12</text><text x="50" y="34">16</text></g><g text-anchor="middle" fill="#606060"><text x="88.75" y="330">1</text><text x="117.5" y="330">2</text><text x="175" y="330">4</text><text x="290" y="330">8</text><text x="520" y="330">16</text><text x="290" y="352">workers</text></g><text x="60" y="16" fill="#606060">speedup
 over one worker,
-×</text><line x1="60" y1="310" x2="520" y2="30" stroke="#aaa" stroke-width="2" stroke-dasharray="6 5"/><polyline points="88.75,292.5 117.5,276.2 175,245.93 290,187.94 520,92.75" fill="none" stroke="#790ECB" stroke-width="2"/><g fill="#790ECB" stroke="#fff" stroke-width="2"><circle cx="88.75" cy="292.5" r="5">
+×</text><line x1="60" y1="310" x2="520" y2="30" stroke="#aaa" stroke-width="2" stroke-dasharray="6 5"/><polyline points="88.75,292.5 117.5,275.2 175,240.2 290,174.3 520,58" fill="none" stroke="#790ECB" stroke-width="2"/><g fill="#790ECB" stroke="#fff" stroke-width="2"><circle cx="88.75" cy="292.5" r="5">
 <title>
-1 worker: 581.0 s, 1.00×
+1 worker: 494.7 s, 1.00×
 </title>
-</circle><circle cx="117.5" cy="276.2" r="5">
+</circle><circle cx="117.5" cy="275.2" r="5">
 <title>
-2 workers: 300.8 s, 1.93×
+2 workers: 248.7 s, 1.99×
 </title>
-</circle><circle cx="175" cy="245.93" r="5">
+</circle><circle cx="175" cy="240.2" r="5">
 <title>
-4 workers: 158.7 s, 3.66×
+4 workers: 124.0 s, 3.99×
 </title>
-</circle><circle cx="290" cy="187.94" r="5">
+</circle><circle cx="290" cy="174.3" r="5">
 <title>
-8 workers: 83.3 s, 6.97×
+8 workers: 63.8 s, 7.75×
 </title>
-</circle><circle cx="520" cy="92.75" r="5">
+</circle><circle cx="520" cy="58" r="5">
 <title>
-16 workers: 46.8 s, 12.41×
+16 workers: 34.4 s, 14.40×
 </title>
 </circle></g><text x="528" y="34" fill="#606060">ideal,
-16×</text><text x="528" y="97">12.4×</text><text x="528" y="115" font-size="12" fill="#606060">78%
+16×</text><text x="528" y="63">14.4×</text><text x="528" y="81" font-size="12" fill="#606060">90%
 efficient</text>
 </svg>
 <table>
@@ -643,33 +590,33 @@ efficient</text>
 <tbody>
 <tr>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">581.0 s</td>
+<td style="text-align: right;">494.7 s</td>
 <td style="text-align: right;">1.00</td>
 <td style="text-align: right;">100</td>
 </tr>
 <tr>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">300.8 s</td>
-<td style="text-align: right;">1.93</td>
-<td style="text-align: right;">97</td>
+<td style="text-align: right;">248.7 s</td>
+<td style="text-align: right;">1.99</td>
+<td style="text-align: right;">99</td>
 </tr>
 <tr>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">158.7 s</td>
-<td style="text-align: right;">3.66</td>
-<td style="text-align: right;">92</td>
+<td style="text-align: right;">124.0 s</td>
+<td style="text-align: right;">3.99</td>
+<td style="text-align: right;">100</td>
 </tr>
 <tr>
 <td style="text-align: right;">8</td>
-<td style="text-align: right;">83.3 s</td>
-<td style="text-align: right;">6.97</td>
-<td style="text-align: right;">87</td>
+<td style="text-align: right;">63.8 s</td>
+<td style="text-align: right;">7.75</td>
+<td style="text-align: right;">97</td>
 </tr>
 <tr>
 <td style="text-align: right;">16</td>
-<td style="text-align: right;">46.8 s</td>
-<td style="text-align: right;">12.41</td>
-<td style="text-align: right;">78</td>
+<td style="text-align: right;">34.4 s</td>
+<td style="text-align: right;">14.40</td>
+<td style="text-align: right;">90</td>
 </tr>
 </tbody>
 </table>
@@ -678,24 +625,27 @@ efficient</text>
 <h2 id="app-3-agent-evals-consensus-with-multiple-voters">App 3: Agent
 Evals — Consensus With Multiple Voters</h2>
 <blockquote>
-<ul>
-<li><p>Our TupleSpace can run a
+<p>In
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="italic">𝑄𝑈𝑂𝑅𝑈𝑀</mtext><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>,</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\textit{QUORUM}(n, m)</annotation></semantics></math>
-mode, which asks
+mode,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
-agents to perform work and an additional
+agents perform work and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
-agents to break any ties that arise.</p></li>
-<li><p>In this application, we used the TupleSpace to run <a
+more break any ties. We used it to run <a
 href="https://arxiv.org/abs/2110.14168">GSM8K</a>, a grade-school math
-eval, with several agents voting on each problem.</p></li>
+eval, with several agents voting on each problem. This shows that our
+TupleSpace service…</p>
+<ul>
+<li><strong>Makes Unreliable Agents More Reliable</strong> — Under
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="italic">𝑄𝑈𝑂𝑅𝑈𝑀</mtext><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\textit{QUORUM}(2, 1)</annotation></semantics></math>,
+the vote raised every model’s score by 1.5 to 6.5 points.</li>
 </ul>
 <div class="info">
 <p><a style="font-size: 24px"><a
 href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/gsm8k">apps/gsm8k</a></a>
-— This application demonstrates how a TupleSpace can be used to collect
-votes to resolve uncertain problems. It also demonstrates how <a>agents
-can connect to the TupleSpace using the provided MCP</a>.</p>
+— This application demonstrates how a TupleSpace can collect votes to
+resolve uncertain problems. <a>Agents connect using the provided
+MCP</a>.</p>
 </div>
 </blockquote>
 <div class="center">
@@ -791,8 +741,8 @@ Volunteer Computing</h2>
 href="https://huggingface.co/datasets/dell-research-harvard/newswire">NewsWire</a>
 from 1878 to 1977, hunting for stories about ghosts, ghouls, cryptids,
 and hauntings.</p></li>
-<li><p>Throughout the search, volunteers’ agents periodically joined to
-support the effort, and <a>the space shared out the work.</a></p></li>
+<li><p>Volunteers’ agents joined throughout the search, and <a>the space
+shared out the work.</a></p></li>
 <li><p>For most of the run, 96 workers ran <a
 href="https://huggingface.co/h2oai/h2o-lightning-4b">h2o-lightning-4b</a>
 on one H100. QUORUM(2, 1) decided each story, as in App 3. <a>The
@@ -802,9 +752,8 @@ stories left are for volunteers’ agents to decide</a>.</p></li>
 <p><a style="font-size: 24px"><a
 href="https://github.com/DMW2151/haunting-at-home/tree/main/apps/archive">apps/archive</a></a>
 — This application demonstrates how a TupleSpace can be opened to
-<a>agents you don’t run</a> and how a policy limits what each guest may
-do. There are still stories left to classify! To connect your agent and
-decide a few stories, see <a
+<a>agents you don’t run</a>, with a policy that limits what each guest
+may do. To connect your agent, see <a
 href="https://github.com/DMW2151/haunting-at-home#try-it-out">try it
 out</a>. Watch the <a
 href="https://haunting.morespinach.xyz/grafana">live metrics</a>, read
@@ -818,17 +767,16 @@ space</a>.</p>
 <h2 id="app-4-hauntinghome-admin-panel-statistics">App 4: Haunting@Home
 — Admin Panel &amp; Statistics</h2>
 <blockquote>
-<p>Agents from outside the cluster joined the run as guests. This
-demonstrates that:</p>
+<p>The run demonstrates that:</p>
 <ul>
 <li><strong>Outside Agents Can Join</strong> — In the 1890 job, nine
 guests worked beside eight cluster workers.</li>
 <li><strong>Guests Answer Only Their Own Assignments</strong> — The
 policy lets a guest take and answer only the stories assigned to
 it.</li>
-<li><strong>Short Leases Catch Failed Workers</strong> — A guest holds
-each story under a one-minute lease. When a guest stalls or fails, its
-lease runs out and another worker gets the story.</li>
+<li><strong>Short Leases Catch Failed Workers</strong> — Each story is
+held under a one-minute lease. When a guest stalls or fails, another
+worker gets the story.</li>
 </ul>
 </blockquote>
 <p><img src="img/admin-workers.png" width="500" alt="The workers table. Eight h2o-lightning-4b workers and nine guests, each with its state, task, answers and when it was last heard from."/></p>
@@ -847,8 +795,8 @@ the space’s URL. Kiro joins with one entry in
 here. It followed the space’s steps to take, judge and answer story
 659.</p></li>
 <li><p><strong>Kiro Crews Join Like Any Agent</strong> — A Crew’s agent
-works through the same MCP tools and the same protocol as Kiro and the
-cluster’s workers.</p></li>
+uses the same MCP tools and protocol as Kiro and the cluster’s
+workers.</p></li>
 </ul>
 </blockquote>
 <p><img src="img/kiro-join-still.png" data-gif="img/kiro-join.gif" width="560" style="max-width: none" alt="Kiro is asked to connect to the space and perform a work item. It reads the protocol, joins batch newswire-1909-2 as guest-537a1eccdb82, takes story 4, answers 0 for not supernatural and finishes the lease."/></p>
@@ -856,9 +804,9 @@ cluster’s workers.</p></li>
 <h2 id="demo">Demo</h2>
 <div class="close">
 <div class="summary">
-<p>There are still stories left to decide. Have your agent join
-Haunting@Home and ask it to perform a work item. In Kiro, add the
-following to <code>.kiro/settings/mcp.json</code>.</p>
+<p>There are still stories left to decide. In Kiro, add the following to
+<code>.kiro/settings/mcp.json</code>, then ask your agent to perform a
+work item.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mcpServers&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>

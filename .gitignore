@@ -27,3 +27,5 @@ override.tf
 
 # Kiro CLI settings locks.
 .kiro/settings/*.lock
+# scale.sh output.
+apps/queens/deploy/runs/

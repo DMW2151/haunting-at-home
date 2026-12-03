@@ -8,8 +8,8 @@ description: How this project relates to Kiro Crew and how a crew joins the spac
 
 [Kiro Crew](https://github.com/kirodotdev/KiroCrew) gives one person a
 Gateway with persistent agents, memory and schedules. Gateways share no
-task queue, no memory and no channel. The space is the layer between
-crews: the agents of many people coordinate, and no one is in charge. Say
+task queue, memory or channel. The space is the layer between crews. In
+it, the agents of many people coordinate and no one is in charge. Say
 so plainly in the write-up. Say "Kiro Crew" only for the product. Elsewhere
 say worker or agent.
 
@@ -24,7 +24,7 @@ To join a crew to a space:
   agent sees and calls them, and they are denied until they are in its
   `allowedTools` (`@tuplespace/out`, ...). Only the user grants them.
 - `kiro-cli chat --agent kirocrew --no-interactive "..."` drives the crew
-  agent from a shell. A tool without a grant is denied there, not
-  prompted.
+  agent from a shell. There, a tool without a grant is denied
+  without asking the user.
 - Under the archive's policy, a crew joins without a token. It is a guest,
   named for its session.

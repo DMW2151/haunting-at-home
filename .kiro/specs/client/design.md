@@ -35,7 +35,7 @@ The client uses the wire types of `srv`, which
 ### Property 1: The MCP_Client is faithful
 
 The test draws sequences of operations, favoring values that are hard to
-carry over the wire. For each sequence, an MCP_Client gives the same
+send over the wire. For each sequence, an MCP_Client gives the same
 results as an in-process Space. It returns the same Tuples and the same
 class of error. Its Lease expiries are within ttl of the call, capped at
 MaxLease. The served Space ends holding the same Tuples in the same order.
@@ -56,7 +56,7 @@ bounded call after another, until a match is written. Tests:
 ### Property 3: Edge cases
 
 A lease duration that is not a whole number of milliseconds rounds up. A
-reply that claims a match without a Tuple is an error, not a panic. Many
+reply that claims a match without a Tuple is an error. Many
 clients in one process reuse their connections. Tests: `TestLeaseRounding`,
 `TestMalformedReply` and `TestConnectionReuse`.
 

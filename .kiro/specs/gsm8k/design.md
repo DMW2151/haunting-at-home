@@ -110,8 +110,8 @@ returns all 1319, and `grade` of no Problems gives zeros. Tests:
 
 ## Error Handling
 
-- A solution with no number gives the Answer "", which is never right. It
-  still votes.
+- A solution with no number gives the Answer "". That Answer is never
+  right, but it still votes.
 - If Ollama fails, the Worker's work fails. `Quorum.Work` releases the
   assignment, and the Worker returns the error. In the coordinator's
   process, the first failed Worker stops the run. A Worker that joined over
@@ -122,8 +122,8 @@ returns all 1319, and `grade` of no Problems gives zeros. Tests:
 
 ## Lineage
 
-- In Linda, Workers share a space and never address each other. The vote
-  is QUORUM's.
+- In Linda, Workers share a space and never address each other. QUORUM
+  decides the vote.
 - Self-consistency (Wang et al., 2022) and sampling and voting (Li et al.,
   2024) find that agreed samples of one model are more often right than one
   sample. Chen et al. (2024) find that the gain can reverse on hard

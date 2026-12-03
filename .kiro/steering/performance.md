@@ -26,7 +26,7 @@ Apple M1, 8 cores, Go 1.27, median of 3 runs.
 | `BenchmarkAllows` | judge a call by a policy | 2.53 µs |
 
 `BenchmarkThroughput` in `client` measures the operations per second of n
-clients. Each client writes a tuple and takes it back. Raw runs in process.
+clients. Each client writes a tuple and takes it back. The raw clients call the space in process.
 Over MCP, each client has its own session to a server on localhost.
 
 | clients | raw | over MCP |
@@ -65,7 +65,7 @@ callers and callees, then `-list 'regex'` for lines. The test binary is in
    equals the old, and prove it with a property or a `Check` invariant.
 3. `make bench LABEL=after`, then `make compare OLD=before NEW=after`.
 4. If a benchmark is slower by more than 10%, profile it with `make prof`.
-5. Keep only a gain at p < 0.05. Otherwise revert.
+5. Revert the change unless it is faster at p < 0.05.
 6. `make full`.
 
 `make full` runs each benchmark once (`-benchtime=1x`) to catch a failure

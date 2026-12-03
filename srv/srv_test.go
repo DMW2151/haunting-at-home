@@ -188,7 +188,7 @@ func TestBadArguments(t *testing.T) {
 type hint struct{ ReadOnly, Destructive bool }
 
 // TestAdvertised requires the server to advertise only the tools
-// capability, and each tool to carry a title and the hints that match what
+// capability, and each tool to have a title and the hints that match what
 // it does to the space. No tool is open-world.
 func TestAdvertised(t *testing.T) {
 	cs := session(t)

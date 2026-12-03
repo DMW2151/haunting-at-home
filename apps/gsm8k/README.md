@@ -17,7 +17,7 @@ guarantees are in [`.kiro/specs/gsm8k`](../../.kiro/specs/gsm8k).
 ## Results
 
 The first 200 problems, at temperature 0.7, on one H100 with 32 workers.
-Each cell is one run. `farm` is one answer. `QUORUM(2, 1)` is two answers
+Each cell is one run. In `farm`, one answer decides each problem. `QUORUM(2, 1)` is two answers
 first, and a third when they disagree.
 
 | model | farm | QUORUM(2, 1) |

@@ -15,7 +15,7 @@ returns to the space when its lease lapses.
 
 By default, the space, the coordinator and the workers are in one process.
 `-serve` holds the space and the coordinator. `-join` runs workers against
-a served space. `deploy/` runs a served job on DigitalOcean Kubernetes.
+a served space. `deploy/` measures a served job on two droplets.
 
 ## Components and Interfaces
 
@@ -24,7 +24,7 @@ a served space. `deploy/` runs a served job on DigitalOcean Kubernetes.
   of tasks.
 - `join(ctx, url, workers)` runs workers against a served space.
 
-A task is a placement, which carries the board size, so a worker needs
+A task is a placement, which holds the board size, so a worker needs
 nothing but the task. An output is the count of its completions.
 
 ## Correctness Properties

@@ -74,7 +74,7 @@ func count(n int, prefix []int) int {
 }
 
 // A placement is a task. It places queens on the first rows of an n×n
-// board, at the columns in Prefix, row by row. It carries N so that a
+// board, at the columns in Prefix, row by row. It holds N so that a
 // worker needs nothing but the task.
 type placement struct {
 	N      int   `json:"n"`

@@ -6,7 +6,7 @@ inclusion: always
 
 - Write Go as the Google Go style guide and Effective Go describe. `go.mod`
   gives the version.
-- Correctness first. Simplicity serves correctness. There is no line budget.
+- Correctness comes before simplicity. There is no line budget.
 - Do not write a small helper where a standard call, a known package or
   inline code does the job.
 - Do not ignore an error. `.golangci.yml` excludes only closes and removals
@@ -26,7 +26,7 @@ inclusion: always
   which split longer lines, and a hook runs it after each write. Prefer
   whitespace to dense lines. A call or literal that does not fit on one
   line usually reads best with one element a line. A struct literal of many
-  fields reads best with one field a line. Use judgment. A call such as
+  fields reads best with one field a line. A call such as
   `addTool(s, g, "out",` reads better with its short leading arguments
   together.
 - Use the primitives of a library. Read `go doc -all` before you write
