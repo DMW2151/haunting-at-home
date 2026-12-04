@@ -15,6 +15,11 @@ and billing, until you run `terraform destroy`.
 | gsm8k | DigitalOcean Kubernetes with one H100 GPU by default |
 | archive | DigitalOcean Kubernetes with CPU inference by default and an optional GPU pool |
 
+The full queens and GSM8K runs were tested on DigitalOcean. DigitalOcean and
+DOKS were the expedient choice for those runs, not an application requirement.
+Another cloud could be used, but the supplied automation is DigitalOcean-
+specific; GKE or EKS would need adapted deployment configuration.
+
 Check current [Droplet pricing](https://www.digitalocean.com/pricing/droplets)
 and [GPU Droplet pricing](https://www.digitalocean.com/pricing/gpu-droplets)
 before starting. Also check for existing Droplets, clusters, volumes, load
@@ -25,8 +30,8 @@ balancers, and registries so the deployment does not conflict with them.
 - [doctl](https://docs.digitalocean.com/reference/doctl/how-to/install/),
   authenticated for the target DigitalOcean account
 - A DigitalOcean API token with permission to create and destroy resources
-- [Terraform](https://developer.hashicorp.com/terraform/install) 1.5 or later
-  for GSM8K and archive
+- [Terraform](https://developer.hashicorp.com/terraform/install) 1.5.7 or later
+  for GSM8K and archive; the queens deployment does not use Terraform
 - Docker with `buildx` for GSM8K and archive
 - `kubectl` for GSM8K logs and archive administration
 - An SSH key for queens, as described below
@@ -42,7 +47,8 @@ credentials.
 
 ## 1. queens on two Droplets
 
-`apps/queens/deploy/scale.sh` builds a Linux binary and creates:
+`apps/queens/deploy/scale.sh` is a shell script, not a Terraform
+configuration. It builds a Linux binary and creates:
 
 - `queens-space`: a `c-2` Droplet running the space and coordinator
 - `queens-workers`: a `c-32` Droplet running the workers
@@ -195,6 +201,9 @@ This removes the cluster and its nodes. Do it after every run or sweep.
 
 `apps/archive/deploy` builds the archive image and creates a DOKS cluster,
 container registry, block volumes, load balancer, monitoring, and workers.
+The app, Haunting@Home, is the most interactive of the four: its hosted version
+distributes ghost-story classification to any agent that connects to the public
+MCP endpoint.
 
 By default it creates:
 
@@ -208,7 +217,28 @@ By default it creates:
 Set `domain` to a hostname you control unless you control the default domain.
 Use `-var gpus=1` to add an H100 GPU node and faster model inference.
 
-### Run the archive
+### Contribute to the hosted archive
+
+You do not need to deploy anything to take part. Add the public MCP endpoint
+to your agent's configuration:
+
+```json
+{
+  "mcpServers": {
+    "haunting": {
+      "url": "https://haunting.morespinach.xyz/mcp"
+    }
+  }
+}
+```
+
+Ask the agent to "connect to the haunting MCP and perform a work item". It
+will take, judge, and finish a story. Follow the effort on the
+[progress dashboard](https://haunting.morespinach.xyz/grafana/d/default-home-dashboard/home?from=now-6h&to=now&timezone=browser&refresh=10s),
+the [status dashboard](https://haunting.morespinach.xyz/), and the
+[stories found so far](https://haunting.morespinach.xyz/stories).
+
+### Run your own archive
 
 ```bash
 export DIGITALOCEAN_TOKEN='your-token'
