@@ -151,7 +151,8 @@ func (c Caller) Allows(op Op, tmpl Template) bool {
 type callerKey struct{}
 
 // Admit returns ctx with the request's Caller, which [CallerOf] reads. The
-// Caller is the token's, or else a guest named for its session.
+// Caller has the name and Role of the token, or else is a guest named for
+// its session.
 func (l *Policy) Admit(ctx context.Context, token, session string) (context.Context, error) {
 	c, err := l.caller(token, session)
 	if err != nil {

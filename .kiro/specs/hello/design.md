@@ -39,7 +39,7 @@ not `in` the Directory. Everything else is allowed.
   ctx is done.
 - `hello [-addr localhost:7777]` serves until SIGINT or SIGTERM.
 - `.kiro/agents/hello.json` is a Kiro CLI agent whose only MCP server is
-  the space on localhost:7777 and whose only tools are the space's. Its
+  the space on localhost:7777. It may use only the tools of the space. Its
   prompt tells it to load those tools before it calls any, because Kiro CLI
   fails a call to a tool it has not loaded.
 

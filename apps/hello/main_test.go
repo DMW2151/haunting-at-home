@@ -14,8 +14,8 @@ import (
 )
 
 // TestGuestsCollaborate requires each guest to have a name of its own, and
-// to read, remove and take the tuples of another guest. A lease stays its
-// taker's.
+// to read, remove and take the tuples of another guest. Only the taker of
+// a lease may finish it.
 func TestGuestsCollaborate(t *testing.T) {
 	ctx := t.Context()
 	url := start(t)

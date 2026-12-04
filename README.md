@@ -189,7 +189,7 @@ Everything Kiro reads is in [`.kiro`](.kiro).
   write. It runs `make check` before each spec task, and when the agent
   stops, which sends any failure back to the agent.
 - **Custom agent.** [`.kiro/agents/hello.json`](.kiro/agents/hello.json)
-  is a Kiro CLI agent whose only tools are the hello space's.
+  is a Kiro CLI agent that may use only the hello space's tools.
 - **MCP.** Kiro IDE, Kiro CLI and a Kiro Crew have each joined a space as
   one more worker.
 - **Property-based tests.** [rapid](https://github.com/flyingmutant/rapid)

@@ -35,7 +35,7 @@ serves an open space at /mcp.
   tools and arguments. Keep them true to the behavior.
   `schemaFor` writes the limits into the `wait_ms` and `lease_ms`
   descriptions from the constants.
-- Under a policy, each call is the Caller's that `Policy.Admit` names, and
+- Under a policy, `Policy.Admit` names the Caller of each call, and
   `tuplespace.Guard` judges it. `whoami` returns the name and Role.
 
 A new or changed tool changes these together: the handler and its argument
